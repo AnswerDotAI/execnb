@@ -7,7 +7,7 @@ name = "execnb"
 dynamic = ["version"]
 description = "A description of your project"
 readme = "README.md"
-requires-python = ">=3.7"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [{name = "Jeremy Howard", email = "j@fast.ai"}]
 keywords = ['some', 'keywords']
