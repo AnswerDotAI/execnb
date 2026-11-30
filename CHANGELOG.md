@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## Upgrading to 0.3.5
+
+- execnb now requires Python 3.11 or later. The built-in shell does not need IPython. To require the native backend, install `execnb[ipython]` and pass `use_ipython=True`.
+- For nbdev, run `pip install -U 'nbdev[exec]>=3.3.36'`. If you must keep an older nbdev, pin `execnb<0.3.5`. Older nbdev passes the removed `profile` keyword even when `exec_profile` is false.
+- `CaptureShell` is now a factory, not a class you can subclass or use in `isinstance()`. Remove `profile=` and `load_profile()` calls. Put any imports or setup you need in the notebook instead of relying on IPython profile startup files.
+
+
 ## 0.3.4
 
 ### Bugs Squashed

@@ -5,19 +5,23 @@
 
 ## Install
 
-Either:
+Install the lightweight shell:
 
     pip install execnb
 
-or if you use conda:
+For the full IPython shell, including its extensions and magics:
 
-    conda install -c fastai execnb
+    pip install 'execnb[ipython]'
 
-(You can replace `conda` with `mamba` in the line above if you have mamba installed.)
+For conda, run `conda install -c fastai execnb` (`mamba` also works).
 
 ## How to use
 
-Use [`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) to run Jupyter code and capture notebook outputs, without running a Jupyter server (or even having it installed). The API is sync – each shell runs cells on its own private event loop in a background thread, so it works the same from a script, a notebook, or an async server, and cells may use top-level `await`:
+[`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) runs cell strings and captures notebook outputs without a notebook file or a Jupyter server. By default it uses IPython if installed, or the built-in lean shell otherwise. To require real IPython, pass `use_ipython=True`. To select lean explicitly, create `CaptureShell(use_ipython=False)` before anything imports IPython. All shells in a process use the same backend.
+
+After creating a lean shell, both `from IPython.display import Markdown, display` and `from IPython import display` work in cells and imported Python modules. The first imports the callable `display`; the second imports the module, so use `display.Markdown(...)` or `display.display(...)`. This makes the display API available without installing full IPython.
+
+Each shell runs cells on its own event loop in a background thread. Call `run` from a script, notebook, or async server; the cell can use top-level `await`:
 
 ``` python
 from execnb.shell import *
@@ -35,7 +39,7 @@ s.run('1+1')
       'output_type': 'execute_result',
       'execution_count': 1}]
 
-To execute a notebook and save it with outputs filled in, use [`CaptureShell.execute`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell.execute):
+To execute a notebook and save it with outputs filled in, call `s.execute`:
 
 ``` python
 try:
@@ -52,9 +56,8 @@ You can also execute notebooks from the command line with [`exec_nb`](https://An
 !exec_nb --help
 ```
 
-    usage: exec_nb [-h] [--dest (str)] [--exc-stop] [--inject-code (str)]
-                   [--inject-path (str)] [--inject-idx (int)] [--verbose]
-                   [--cell-timeout (int)]
+    usage: exec_nb [-h] [--dest (str)] [--exc-stop] [--inject-code (str)] [--inject-path (str)] [--inject-idx (int)]
+                   [--verbose] [--cell-timeout (int)]
                    src
 
     Execute notebook from `src` and save with outputs to `dest`
@@ -72,4 +75,25 @@ You can also execute notebooks from the command line with [`exec_nb`](https://An
       --verbose             Show stdout/stderr during execution (default: False)
       --cell-timeout (int)  Seconds before each cell times out (None: no limit)
 
-    execnb 0.3.4
+    execnb 0.3.5
+
+## Parsing notebook commands
+
+Use `execnb.minipy.inputtransformer2` to recognize notebook commands without installing IPython or running a shell. A linter can find the position of a command in the original source:
+
+``` python
+from execnb.minipy.inputtransformer2 import TransformerManager, TokenTransformBase, make_tokens_by_line
+```
+
+``` python
+manager = TransformerManager()
+source = 'files = !ls'
+tokens = make_tokens_by_line(source.splitlines(keepends=True))
+matches = [m for cls in manager.token_transformers if (m := cls.find(tokens))]
+first = min(matches, key=TokenTransformBase.sortby)
+first.start_line, first.start_col
+```
+
+    (0, 8)
+
+Line and column numbers start at zero. Each transformer finds its first match or returns `None`. `sortby` orders matches by position, then by priority. Retokenize after each edit to find the next command. To translate a whole cell to Python, including cell magics such as `%%bash`, use `manager.transform_cell(source)`.
