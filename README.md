@@ -17,7 +17,7 @@ For conda, run `conda install -c fastai execnb` (`mamba` also works).
 
 ## How to use
 
-[`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) runs cell strings and captures notebook outputs without a notebook file or a Jupyter server. By default it uses IPython if installed, or the built-in lean shell otherwise. To require real IPython, pass `use_ipython=True`. To select lean explicitly, create `CaptureShell(use_ipython=False)` before anything imports IPython. All shells in a process use the same backend.
+[`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) runs cell strings and captures notebook outputs without a notebook file or a Jupyter server. It uses IPython if installed and [minipy](https://AnswerDotAI.github.io/execnb/minipy.html), execnb’s built-in subset of IPython, otherwise. To require full IPython, pass `use_ipython=True`. To select minipy explicitly, create `CaptureShell(use_ipython=False)` before anything imports IPython. All [`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) instances in a process use the same backend.
 
 After creating a lean shell, both `from IPython.display import Markdown, display` and `from IPython import display` work in cells and imported Python modules. The first imports the callable `display`; the second imports the module, so use `display.Markdown(...)` or `display.display(...)`. This makes the display API available without installing full IPython.
 

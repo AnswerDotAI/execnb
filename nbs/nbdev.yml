@@ -1,9 +1,13 @@
 project:
   output-dir: _docs
-
 website:
-  title: "execnb"
-  site-url: "https://AnswerDotAI.github.io/execnb/"
-  description: "A description of your project"
+  title: execnb
+  site-url: https://AnswerDotAI.github.io/execnb
+  description: Execute notebook cells and capture their outputs without a Jupyter
+    server
   repo-branch: main
-  repo-url: "https://github.com/AnswerDotAI/execnb/"
+  repo-url: https://github.com/AnswerDotAI/execnb
+format-links:
+- html
+- format: commonmark
+  text: Markdown
