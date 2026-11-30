@@ -2,7 +2,14 @@
 
 <!-- do not remove -->
 
-## Upgrading to 0.3.5
+## 0.4.0
+
+### Breaking changes
+
+- Add built-in minipy shell backend, make IPython optional, and turn CaptureShell into a factory, removing profiles and SmartCompleter ([#100](https://github.com/AnswerDotAI/execnb/issues/100))
+
+
+## 0.3.5
 
 - execnb now requires Python 3.11 or later. The built-in shell does not need IPython. To require the native backend, install `execnb[ipython]` and pass `use_ipython=True`.
 - For nbdev, run `pip install -U 'nbdev[exec]>=3.3.36'`. If you must keep an older nbdev, pin `execnb<0.3.5`. Older nbdev passes the removed `profile` keyword even when `exec_profile` is false.
