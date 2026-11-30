@@ -17,6 +17,6 @@ jobs:
           path: nbdev
       - name: Run nbdev tests
         run: |
-          cd nbdev && pip install -Ue ".[dev]"
+          cd nbdev && uv pip install --system -e ".[dev]"
           nbdev-test
     
