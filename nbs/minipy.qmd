@@ -2,7 +2,7 @@
 title: "minipy"
 ---
 
-`execnb.minipy` runs Python notebook cells in the current process without installing IPython or starting a Jupyter kernel. Install it with `pip install execnb`. It uses code adapted from IPython for cell execution, notebook syntax, magics, and rich display.
+`execnb.minipy` brings IPython syntax to ordinary Python programs without requiring IPython or a Jupyter kernel. Its interactive shell, adapted from IPython, runs Python code, `%` magics, and `!` shell commands, and supports rich display. You can also use its input transformer to translate IPython syntax to Python without executing it. Install it with `pip install execnb`.
 
 ## Get a Python result
 
