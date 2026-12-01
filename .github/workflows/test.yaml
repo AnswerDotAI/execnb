@@ -5,18 +5,4 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: AnswerDotAI/workflows/nbdev3-ci@master
-        with:
-          pre: 1
-      - name: Run execnb tests
-        run: pytest -q tests
-      - name: clone nbdev
-        uses: actions/checkout@v7
-        with:
-          repository: 'fastai/nbdev'
-          path: nbdev
-      - name: Run nbdev tests
-        run: |
-          cd nbdev && uv pip install --system -e ".[dev]"
-          nbdev-test
-    
+      - uses: AnswerDotAI/workflows/ship-ci@master

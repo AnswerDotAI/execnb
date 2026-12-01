@@ -1,7 +1,0 @@
-math: dollars
-title: execnb
-site-url: https://AnswerDotAI.github.io/execnb
-description: Execute notebook cells and capture their outputs without a Jupyter server
-open-graph: true
-twitter-card: true
-toc: true
