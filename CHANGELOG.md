@@ -2,6 +2,14 @@
 
 <!-- do not remove -->
 
+## 0.4.1
+
+### New Features
+
+- Add cache_size option to CaptureShell and migrate to fastship ([#102](https://github.com/AnswerDotAI/execnb/pull/102)), thanks to [@jph00](https://github.com/jph00)
+- Add minipy page, link it from README and index, and update nbdev site and sidebar config ([#101](https://github.com/AnswerDotAI/execnb/issues/101))
+
+
 ## 0.4.0
 
 ### Breaking changes
