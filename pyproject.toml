@@ -18,9 +18,9 @@ dependencies = ['fastcore>=2.2.34']
 Repository = "https://github.com/AnswerDotAI/execnb/"
 Documentation = "https://AnswerDotAI.github.io/execnb/"
 
-[project.entry-points.nbdev]
-execnb = "execnb._modidx:d"
 
+[project.entry-points.fastship]
+execnb = "execnb._modidx:d"
 [project.optional-dependencies]
 ipython = ['ipython']
 dev = ['matplotlib', 'Pillow', 'mistletoe', 'pytest']
@@ -35,13 +35,19 @@ version = {attr = "execnb.__version__"}
 [tool.setuptools.packages.find]
 include = ["execnb", "execnb.*"]
 
-[tool.nbdev]
-to_meta = ["export"]
-allowed_metadata_keys = ['solveit']
-allowed_cell_metadata_keys = ['solveit_ai']
-recursive = false
-jupyter_hooks = true
-custom_sidebar = false
-
 [tool.chkstyle]
 skip_paths = ["_modidx.py"]
+
+[tool.fastship]
+to-meta = ["export"]
+allowed-metadata-keys = ['solveit']
+allowed-cell-metadata-keys = ['solveit_ai']
+recursive = false
+jupyter-hooks = true
+math = "dollars"
+title = "execnb"
+site-url = "https://AnswerDotAI.github.io/execnb"
+description = "Execute notebook cells and capture their outputs without a Jupyter server"
+open-graph = true
+twitter-card = true
+toc = true

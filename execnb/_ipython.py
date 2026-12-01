@@ -20,9 +20,10 @@ class IPythonCaptureShell(_CaptureShell, InteractiveShell):
     _usage_error = UsageError
     _stdin_error = StdinNotImplementedError
 
-    def __init__(self, path, mpl_format, history, timeout):
+    def __init__(self, path, mpl_format, history, timeout, *, cache_size=None):
         cfg = Config()
         if not history: cfg.HistoryManager.hist_file = ':memory:'
+        if cache_size is not None: cfg.InteractiveShell.cache_size = cache_size
         super().__init__(config=cfg)
         self.history_manager.enabled = history
         old = InteractiveShell._instance
