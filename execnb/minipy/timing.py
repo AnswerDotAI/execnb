@@ -1,4 +1,4 @@
-"""Timer and result helpers from IPython/core/magics/execution.py."""
+'Timer and result helpers from IPython/core/magics/execution.py.'
 # Copyright (c) IPython Development Team.
 # Distributed under the terms of the Modified BSD License.
 
@@ -46,8 +46,7 @@ class TimeitResult:
         self.timings = [dt / self.loops for dt in all_runs]
 
     @property
-    def average(self):
-        return math.fsum(self.timings) / len(self.timings)
+    def average(self): return math.fsum(self.timings) / len(self.timings)
 
     @property
     def stdev(self):
@@ -60,17 +59,10 @@ class TimeitResult:
             try:
                 "\xb1".encode(sys.stdout.encoding)
                 pm = "\xb1"
-            except (UnicodeEncodeError, LookupError):
-                pass
-        return "{mean} {pm} {std} per loop (mean {pm} std. dev. of {runs} run{run_plural}, {loops:,} loop{loop_plural} each)".format(
-            pm=pm,
-            runs=self.repeat,
-            loops=self.loops,
-            loop_plural="" if self.loops == 1 else "s",
-            run_plural="" if self.repeat == 1 else "s",
-            mean=_format_time(self.average, self._precision),
-            std=_format_time(self.stdev, self._precision),
-        )
+            except (UnicodeEncodeError, LookupError): pass
+        return "{mean} {pm} {std} per loop (mean {pm} std. dev. of {runs} run{run_plural}, {loops:,} loop{loop_plural} each)".format(pm=pm,
+            runs=self.repeat, loops=self.loops, loop_plural="" if self.loops == 1 else "s", run_plural="" if self.repeat == 1 else "s",
+            mean=_format_time(self.average, self._precision), std=_format_time(self.stdev, self._precision))
 
     def _repr_pretty_(self, p , cycle):
         unic = self.__str__()
@@ -78,7 +70,7 @@ class TimeitResult:
 
 
 class TimeitTemplateFiller(ast.NodeTransformer):
-    """Insert the setup and timed statements into the %timeit template."""
+    'Insert the setup and timed statements into the %timeit template.'
     def __init__(self, ast_setup, ast_stmt):
         self.ast_setup = ast_setup
         self.ast_stmt = ast_stmt
@@ -86,20 +78,18 @@ class TimeitTemplateFiller(ast.NodeTransformer):
     def visit_FunctionDef(self, node):
         "Fill in the setup statement"
         self.generic_visit(node)
-        if node.name == "inner":
-            node.body[:1] = self.ast_setup.body
+        if node.name == "inner": node.body[:1] = self.ast_setup.body
 
         return node
 
     def visit_For(self, node):
         "Fill in the statement to be timed"
-        if getattr(getattr(node.body[0], 'value', None), 'id', None) == 'stmt':
-            node.body = self.ast_stmt.body
+        if getattr(getattr(node.body[0], 'value', None), 'id', None) == 'stmt': node.body = self.ast_stmt.body
         return node
 
 
 def _format_time(timespan, precision=3):
-    """Formats the timespan in a human readable form"""
+    'Formats the timespan in a human readable form'
 
     if timespan >= 60.0:
         # we have more than a minute, format that in a human readable form
@@ -112,8 +102,7 @@ def _format_time(timespan, precision=3):
             if value > 0:
                 leftover = leftover % length
                 time.append("{}{}".format(str(value), suffix))
-            if leftover < 1:
-                break
+            if leftover < 1: break
         return " ".join(time)
 
     # Unfortunately characters outside of range(128) can cause problems in
@@ -126,12 +115,9 @@ def _format_time(timespan, precision=3):
         try:
             "μ".encode(sys.stdout.encoding)
             units = ["s", "ms", "μs", "ns"]
-        except (UnicodeEncodeError, LookupError):
-            pass
+        except (UnicodeEncodeError, LookupError): pass
     scaling = [1, 1e3, 1e6, 1e9]
 
-    if timespan > 0.0:
-        order = min(-int(math.floor(math.log10(timespan)) // 3), 3)
-    else:
-        order = 3
+    if timespan > 0.0: order = min(-int(math.floor(math.log10(timespan)) // 3), 3)
+    else: order = 3
     return "%.*g %s" % (precision, timespan * scaling[order], units[order])

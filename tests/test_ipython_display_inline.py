@@ -1,4 +1,4 @@
-"""Adapted from IPython/tests/test_pylabtools.py."""
+'Adapted from IPython/tests/test_pylabtools.py.'
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 import pytest
 

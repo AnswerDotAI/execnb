@@ -1,4 +1,4 @@
-"""Adapted from IPython's test_capture, test_display_functions, test_display_2, and test_displayhook."""
+"Adapted from IPython's test_capture, test_display_functions, test_display_2, and test_displayhook."
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 import sys
 from base64 import b64decode
@@ -24,8 +24,7 @@ def test_capture_output(ip, stdout, stderr, rich):
 
 def test_text_display_objects(ip):
     html = HTML("<h1>Test</h1>", metadata={"isolated": True})
-    with ip.builtin_trap(), capture_output() as cap:
-        display_html(html, 42, metadata={"tag": "heading"})
+    with ip.builtin_trap(), capture_output() as cap: display_html(html, 42, metadata={"tag": "heading"})
     output, = cap.outputs
     assert output.data == {"text/html": "<h1>Test</h1>"}
     assert output.metadata == {"text/html": {"isolated": True, "tag": "heading"}}
@@ -36,7 +35,7 @@ def test_text_display_objects(ip):
 def test_json():
     data = [{"a": 5}]
     obj = JSON(data, root="tree", metadata={"expanded": True, "key": 1}, key=2)
-    assert obj._repr_json_() == (data, {"expanded": True, "root": "tree", "key": 2})
+    assert obj._repr_json_() == (data, dict(expanded=True, root="tree", key=2))
     with pytest.warns(UserWarning, match="not JSON strings"): obj = JSON('{"a": 5}')
     assert obj._repr_json_() == (data[0], {"expanded": False, "root": "root"})
     with pytest.raises(TypeError, match="dict or list"): JSON(5)
@@ -57,7 +56,7 @@ def test_image_mimes(ip):
     data, meta = ip.display_formatter.format(img)
     assert set(data) == {"text/plain", "image/png"}
     assert data["image/png"] == png
-    assert meta == {"image/png": {"width": 64, "height": 48, "alt": "a <dot>"}}
+    assert meta == {"image/png": dict(width=64, height=48, alt="a <dot>")}
     with ip.builtin_trap(), capture_output() as cap: display_png(payload, raw=True, metadata={"width": 16})
     raw, = cap.outputs
     assert (raw.data, raw.metadata) == ({"image/png": payload}, {"image/png": {"width": 16}})

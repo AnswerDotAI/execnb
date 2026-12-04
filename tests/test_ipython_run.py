@@ -1,4 +1,4 @@
-"""Selected plain-script cases from IPython/tests/test_run.py."""
+'Selected plain-script cases from IPython/tests/test_run.py.'
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 import builtins, sys
 from contextlib import closing
@@ -10,10 +10,14 @@ from execnb.shell import CaptureShell
 def test_run_second(ip, tmp_path):
     script, empty = tmp_path/'first.py', tmp_path/'second.py'
     (tmp_path/'run_local_helper.py').write_text('value = 1')
-    script.write_bytes(b"# coding: latin-1\nimport __main__\nfrom run_local_helper import value\n"
-                       b"script_file, main_name = __file__, __name__\nclass C: pass\n"
-                       b"def f(): return value, C(), 'caf\xe9'\nassert __main__.C is C\n"
-                       b"assert 'interactive_only' not in globals()")
+    script.write_bytes(b"""# coding: latin-1
+import __main__
+from run_local_helper import value
+script_file, main_name = __file__, __name__
+class C: pass
+def f(): return value, C(), 'caf\xe9'
+assert __main__.C is C
+assert 'interactive_only' not in globals()""")
     empty.write_text('')
     ip.user_ns.update(interactive_only=2, __file__='notebook')
     argv, main, path = sys.argv, sys.modules['__main__'], sys.path.copy()

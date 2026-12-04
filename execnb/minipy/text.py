@@ -1,4 +1,4 @@
-"""Shell output lists and magic argument expansion from IPython/utils/text.py."""
+'Shell output lists and magic argument expansion from IPython/utils/text.py.'
 # Copyright (c) IPython Development Team.
 # Distributed under the terms of the Modified BSD License.
 
@@ -20,8 +20,7 @@ class SList(list[Any]):
     * .s (or .spstr): value as a string, joined on spaces.
     * .p (or .paths): list of pathlib.Path objects (existing files only)
 
-    Any values which require transformations are computed only once and
-    cached."""
+    Any values which require transformations are computed only once and cached."""
 
     @cached_property
     def _spstr(self): return ' '.join(self)
@@ -41,11 +40,9 @@ class SList(list[Any]):
 class FullEvalFormatter(Formatter):
     """A String Formatter that allows evaluation of simple expressions.
 
-    Any time a format key is not found in the kwargs,
-    it will be tried as an expression in the kwargs namespace.
+    Any time a format key is not found in the kwargs, it will be tried as an expression in the kwargs namespace.
 
-    Note that this version allows slicing using [1:2], so you cannot specify
-    a format string. Use :class:`EvalFormatter` to permit format strings.
+    Note that this version allows slicing using [1:2], so you cannot specify a format string. Use :class:`EvalFormatter` to permit format strings.
 
     Examples
     --------
@@ -63,17 +60,13 @@ class FullEvalFormatter(Formatter):
     """
     # copied from Formatter._vformat with minor changes to allow eval
     # and replace the format_spec code with slicing
-    def vformat(
-        self, format_string: str, args: Sequence[Any], kwargs: Mapping[str, Any]
-    ) -> str:
+    def vformat(self, format_string: str, args: Sequence[Any], kwargs: Mapping[str, Any]) -> str:
         result = []
-        conversion: str | None
         for literal_text, field_name, format_spec, conversion in self.parse(
             format_string
         ):
             # output the literal text
-            if literal_text:
-                result.append(literal_text)
+            if literal_text: result.append(literal_text)
 
             # if there's a field, output it
             if field_name is not None:
@@ -99,9 +92,7 @@ class FullEvalFormatter(Formatter):
 
 
 class DollarFormatter(FullEvalFormatter):
-    """Formatter allowing Itpl style $foo replacement, for names and attribute
-    access only. Standard {foo} replacement also works, and allows full
-    evaluation of its arguments.
+    """Formatter allowing Itpl style $foo replacement, for names and attribute access only. Standard {foo} replacement also works, and allows full evaluation of its arguments.
 
     Examples
     --------
@@ -118,11 +109,9 @@ class DollarFormatter(FullEvalFormatter):
         Out[4]: '1 or 2'
     """
 
-    _dollar_pattern_ignore_single_quote = re.compile(
-        r"(.*?)\$(\$?[\w\.]+)(?=([^']*'[^']*')*[^']*$)"
-    )
+    _dollar_pattern_ignore_single_quote = re.compile(r"(.*?)\$(\$?[\w\.]+)(?=([^']*'[^']*')*[^']*$)")
 
-    def parse(self, fmt_string: str) -> Iterator[tuple[Any, Any, Any, Any]]:
+    def parse(self, fmt_string: str) -> Iterator[tuple]:
         for literal_txt, field_name, format_spec, conversion in Formatter.parse(
             self, fmt_string
         ):
@@ -132,8 +121,7 @@ class DollarFormatter(FullEvalFormatter):
             for m in self._dollar_pattern_ignore_single_quote.finditer(literal_txt):
                 new_txt, new_field = m.group(1,2)
                 # $$foo --> $foo
-                if new_field.startswith("$"):
-                    txt += new_txt + new_field
+                if new_field.startswith("$"): txt += new_txt + new_field
                 else:
                     yield (txt + new_txt, new_field, "", None)
                     txt = ""
@@ -142,5 +130,4 @@ class DollarFormatter(FullEvalFormatter):
             # Re-yield the {foo} style pattern
             yield (txt + literal_txt[continue_from:], field_name, format_spec, conversion)
 
-    def __repr__(self) -> str:
-        return "<DollarFormatter>"
+    def __repr__(self) -> str: return "<DollarFormatter>"

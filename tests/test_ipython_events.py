@@ -27,15 +27,12 @@ def test_register_unregister(em):
 
 
 def test_bare_function_missed_unregister(em):
-    def cb1():
-        ...
+    def cb1(): ...
 
-    def cb2():
-        ...
+    def cb2(): ...
 
     em.register("pre_execute", cb1)
-    with pytest.raises(ValueError):
-        em.unregister("pre_execute", cb2)
+    with pytest.raises(ValueError): em.unregister("pre_execute", cb2)
     em.unregister("pre_execute", cb1)
 
 def test_unregister_during_callback(em):
@@ -50,8 +47,7 @@ def test_unregister_during_callback(em):
         invoked[1] = True
         em.unregister("pre_execute", func2)
 
-    def func3(*_):
-        invoked[2] = True
+    def func3(*_): invoked[2] = True
 
     em.register("pre_execute", func1)
     em.register("pre_execute", func2)

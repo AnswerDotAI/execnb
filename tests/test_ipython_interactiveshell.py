@@ -6,8 +6,7 @@ from execnb.minipy import interactiveshell
 
 
 def test_run_empty_cell(ip):
-    """Just make sure we don't get a horrible error with a blank
-    cell of input. Yes, I did overlook that."""
+    "Just make sure we don't get a horrible error with a blank cell of input. Yes, I did overlook that."
     old_xc = ip.execution_count
     res = ip.run_cell("")
     assert ip.execution_count == old_xc
@@ -15,16 +14,14 @@ def test_run_empty_cell(ip):
 
 
 def test_run_cell_multiline(ip):
-    """Multi-block, multi-line cells must execute correctly."""
+    'Multi-block, multi-line cells must execute correctly.'
     src = "\n".join(
         [
             "x=1",
             "y=2",
             "if 1:",
             "    x += 1",
-            "    y += 1",
-        ]
-    )
+            "    y += 1"])
     res = ip.run_cell(src)
     assert ip.user_ns["x"] == 2
     assert ip.user_ns["y"] == 3
@@ -59,7 +56,7 @@ def test_magic_names_in_string(ip):
 
 
 def test_trailing_newline(ip):
-    """test that running !(command) does not raise a SyntaxError"""
+    'test that running !(command) does not raise a SyntaxError'
     ip.run_cell("!(true)\n", False)
     ip.run_cell("!(true)\n\n\n", False)
 
@@ -78,8 +75,7 @@ def test_var_expand(ip):
     assert ip.var_expand("echo {1*2}") == "echo 2"
 
     assert (
-        ip.var_expand("grep x | awk '{print $1}'") == "grep x | awk '{print $1}'"
-    )
+        ip.var_expand("grep x | awk '{print $1}'") == "grep x | awk '{print $1}'")
 
     ip.user_ns["f"] = b"Ca\xc3\xb1o"
     # This should not raise any exception:
@@ -87,14 +83,13 @@ def test_var_expand(ip):
 
 
 def test_var_expand_local(ip):
-    """Test local variable expansion in !system and %magic calls"""
+    'Test local variable expansion in !system and %magic calls'
     # !system
-    ip.run_cell(
-        "def test():\n"
-        '    lvar = "ttt"\n'
-        "    ret = !echo {lvar}\n"
-        "    return ret[0]\n"
-    )
+    ip.run_cell("""def test():
+    lvar = "ttt"
+    ret = !echo {lvar}
+    return ret[0]
+""")
     res = ip.run_cell("test()").result
     assert "ttt" in res
 
@@ -103,18 +98,17 @@ def test_var_expand_self(ip):
 
     See https://github.com/ipython/ipython/issues/1878#issuecomment-7698218
     """
-    ip.run_cell(
-        "class cTest:\n"
-        '  classvar="see me"\n'
-        "  def test(self):\n"
-        "    res = !echo Variable: {self.classvar}\n"
-        "    return res[0]\n"
-    )
+    ip.run_cell("""class cTest:
+  classvar="see me"
+  def test(self):
+    res = !echo Variable: {self.classvar}
+    return res[0]
+""")
     assert "see me" in ip.run_cell("cTest().test()").result
 
 
 def test_bad_var_expand(ip):
-    """var_expand on invalid formats shouldn't raise"""
+    "var_expand on invalid formats shouldn't raise"
     # SyntaxError
     assert ip.var_expand("{'a':5}") == "{'a':5}"
     # NameError
@@ -123,7 +117,7 @@ def test_bad_var_expand(ip):
     assert ip.var_expand("{1/0}") == "{1/0}"
 
 def test_silent_noadvance(ip):
-    """run_cell(silent=True) doesn't advance execution_count"""
+    "run_cell(silent=True) doesn't advance execution_count"
     ec = ip.execution_count
     # silent should force store_history=False
     ip.run_cell("1", store_history=True, silent=True)
@@ -162,16 +156,13 @@ def test_run_cell_async(ip):
     coro = ip.run_cell_async(raw_cell, transformed_cell=ip.transform_cell(raw_cell))
     assert asyncio.iscoroutine(coro)
     loop = asyncio.new_event_loop()
-    try:
-        result = loop.run_until_complete(coro)
-    finally:
-        loop.close()
+    try: result = loop.run_until_complete(coro)
+    finally: loop.close()
     assert isinstance(result, interactiveshell.ExecutionResult)
     assert result.result == 5
 
 @pytest.mark.parametrize('src,expected', [('"a"', 'a'), ('"""a\nb"""', 'a\nb'), ('1;', None), ('1;1;', None), ('1;1', 1)])
-def test_naked_strings_and_semicolon(ip, src, expected):
-    assert ip.run_cell(src, store_history=True).result == expected
+def test_naked_strings_and_semicolon(ip, src, expected): assert ip.run_cell(src, store_history=True).result == expected
 
 
 def test_future_flags(ip):

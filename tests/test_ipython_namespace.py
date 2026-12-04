@@ -1,4 +1,4 @@
-"""Adapted from the %who tests in IPython/tests/test_magic.py."""
+'Adapted from the %who tests in IPython/tests/test_magic.py.'
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 from collections import namedtuple
 import pytest

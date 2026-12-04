@@ -11,39 +11,32 @@ a = f()
 bar
 g()
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (2, 0),
     """\
 a = f()
 get_ipython().run_line_magic('foo', ' bar')
 g()
 """.splitlines(
-        keepends=True
-    ),
-)
+    keepends=True))
 
 INDENTED_MAGIC = (
     """\
 for a in range(5):
     %ls
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (2, 4),
     """\
 for a in range(5):
     get_ipython().run_line_magic('ls', '')
 """.splitlines(
-        keepends=True
-    ),
-)
+    keepends=True))
 
 CRLF_MAGIC = (
     ["a = f()\n", "%ls\r\n", "g()\n"],
     (2, 0),
-    ["a = f()\n", "get_ipython().run_line_magic('ls', '')\n", "g()\n"],
-)
+    ["a = f()\n", "get_ipython().run_line_magic('ls', '')\n", "g()\n"])
 
 MULTILINE_MAGIC_ASSIGN = (
     """\
@@ -52,17 +45,14 @@ b = %foo \\
   bar
 g()
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (2, 4),
     """\
 a = f()
 b = get_ipython().run_line_magic('foo', '   bar')
 g()
 """.splitlines(
-        keepends=True
-    ),
-)
+    keepends=True))
 
 MULTILINE_SYSTEM_ASSIGN = (
     """\
@@ -71,17 +61,14 @@ b = !foo \\
   bar
 g()
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (2, 4),
     """\
 a = f()
 b = get_ipython().getoutput('foo    bar')
 g()
 """.splitlines(
-        keepends=True
-    ),
-)
+    keepends=True))
 
 #####
 
@@ -92,8 +79,7 @@ def test():
     print(i)
   res =! ls
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (4, 7),
     """\
 def test():
@@ -101,9 +87,7 @@ def test():
     print(i)
   res =get_ipython().getoutput(\' ls\')
 """.splitlines(
-        keepends=True
-    ),
-)
+    keepends=True))
 
 
 SIMPLE_HELP = (["foo?\n"], (1, 0), ["get_ipython().run_line_magic('pinfo', 'foo')\n"])
@@ -111,44 +95,37 @@ SIMPLE_HELP = (["foo?\n"], (1, 0), ["get_ipython().run_line_magic('pinfo', 'foo'
 DETAILED_HELP = (
     ["foo??\n"],
     (1, 0),
-    ["get_ipython().run_line_magic('pinfo2', 'foo')\n"],
-)
+    ["get_ipython().run_line_magic('pinfo2', 'foo')\n"])
 
 MAGIC_HELP = (["%foo?\n"], (1, 0), ["get_ipython().run_line_magic('pinfo', '%foo')\n"])
 
 HELP_IN_EXPR = (
     ["a = b + c?\n"],
     (1, 0),
-    ["get_ipython().run_line_magic('pinfo', 'c')\n"],
-)
+    ["get_ipython().run_line_magic('pinfo', 'c')\n"])
 
 HELP_CONTINUED_LINE = (
     """\
 a = \\
 zip?
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (1, 0),
-    [r"get_ipython().run_line_magic('pinfo', 'zip')" + "\n"],
-)
+    [r"get_ipython().run_line_magic('pinfo', 'zip')" + "\n"])
 
 HELP_MULTILINE = (
     """\
 (a,
 b) = zip?
 """.splitlines(
-        keepends=True
-    ),
+    keepends=True),
     (1, 0),
-    [r"get_ipython().run_line_magic('pinfo', 'zip')" + "\n"],
-)
+    [r"get_ipython().run_line_magic('pinfo', 'zip')" + "\n"])
 
 HELP_UNICODE = (
     ["π.foo?\n"],
     (1, 0),
-    ["get_ipython().run_line_magic('pinfo', 'π.foo')\n"],
-)
+    ["get_ipython().run_line_magic('pinfo', 'π.foo')\n"])
 
 
 def null_cleanup_transformer(lines):
@@ -170,8 +147,7 @@ def test_check_make_token_by_line_never_ends_empty():
     with pytest.warns(UserWarning, match="do not have lineending markers"):
         for c in printable:
             assert make_tokens_by_line(c)[-1] != []
-            for k in printable:
-                assert make_tokens_by_line(c + k)[-1] != []
+            for k in printable: assert make_tokens_by_line(c + k)[-1] != []
 
 
 def check_find(transformer, case, match=True):
@@ -182,8 +158,7 @@ def check_find(transformer, case, match=True):
         # start_line is stored 0-indexed, expected values are 1-indexed
         assert (res.start_line + 1, res.start_col) == expected_start
         return res
-    else:
-        assert res is None
+    else: assert res is None
 
 
 def check_transform(transformer_cls, case):
@@ -205,8 +180,7 @@ def test_find_assign_magic():
     check_find(ipt2.MagicAssign, MULTILINE_SYSTEM_ASSIGN_AFTER_DEDENT, match=False)
 
 
-def test_transform_assign_magic():
-    check_transform(ipt2.MagicAssign, MULTILINE_MAGIC_ASSIGN)
+def test_transform_assign_magic(): check_transform(ipt2.MagicAssign, MULTILINE_MAGIC_ASSIGN)
 
 def test_percent_in_magic_argument():
     arg = 'NOTE=%"""'
@@ -239,8 +213,7 @@ def test_transform_magic_escape():
 
 
 def test_find_help():
-    for case in [SIMPLE_HELP, DETAILED_HELP, MAGIC_HELP, HELP_IN_EXPR]:
-        check_find(ipt2.HelpEnd, case)
+    for case in [SIMPLE_HELP, DETAILED_HELP, MAGIC_HELP, HELP_IN_EXPR]: check_find(ipt2.HelpEnd, case)
 
     tf = check_find(ipt2.HelpEnd, HELP_CONTINUED_LINE)
     assert tf.q_line == 1
@@ -276,13 +249,11 @@ def test_find_assign_op_dedent():
     """
 
     class Tk:
-        def __init__(self, s):
-            self.string = s
+        def __init__(self, s): self.string = s
 
     assert _find_assign_op([Tk(s) for s in ("", "a", "=", "b")]) == 2
     assert (
-        _find_assign_op([Tk(s) for s in ("", "(", "a", "=", "b", ")", "=", "5")]) == 6
-    )
+        _find_assign_op([Tk(s) for s in ("", "(", "a", "=", "b", ")", "=", "5")]) == 6)
 
 
 def test_null_cleanup_transformer():

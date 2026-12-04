@@ -1,4 +1,4 @@
-"""Plain Python scripts from IPython's %run, safe_execfile and argument helpers."""
+"Plain Python scripts from IPython's %run, safe_execfile and argument helpers."
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 import builtins, glob, os, shlex, sys, warnings
 from contextlib import suppress
@@ -25,7 +25,7 @@ else: _native_argv = shlex.split
 
 
 def arg_split(line):
-    """Split magic arguments, retaining quotes and any unfinished final token."""
+    'Split magic arguments, retaining quotes and any unfinished final token.'
     lex = shlex.shlex(line, posix=False)
     lex.whitespace_split, lex.commenters = True, ''
     out = []

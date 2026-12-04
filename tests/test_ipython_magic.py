@@ -1,7 +1,6 @@
 # Adapted from IPython/tests/test_magic.py (BSD-3-Clause).
 import io, os, sys
 from unittest import mock
-from pathlib import Path
 
 import pytest
 from execnb.minipy.magics import UsageError
@@ -17,8 +16,7 @@ def test_clock2_returns_two_floats():
 
 def test_magic_not_found(ip):
     # magic not found raises UsageError
-    with pytest.raises(UsageError):
-        ip.run_line_magic("doesntexist", "")
+    with pytest.raises(UsageError): ip.run_line_magic("doesntexist", "")
 
     # ensure result isn't success when a magic isn't found
     result = ip.run_cell("%doesntexist")
@@ -27,8 +25,7 @@ def test_magic_not_found(ip):
 
 def test_cell_magic_not_found(ip):
     # magic not found raises UsageError
-    with pytest.raises(UsageError):
-        ip.run_cell_magic("doesntexist", "line", "cell")
+    with pytest.raises(UsageError): ip.run_cell_magic("doesntexist", "line", "cell")
 
     # ensure result isn't success when a magic isn't found
     result = ip.run_cell("%%doesntexist")
@@ -36,8 +33,7 @@ def test_cell_magic_not_found(ip):
 
 
 def test_magic_error_status(ip):
-    def fail(shell):
-        1 / 0
+    def fail(shell): 1 / 0
 
     ip.register_magic_function(fail)
     result = ip.run_cell("%fail")
@@ -59,15 +55,13 @@ def test_time_local_ns(ip):
     del ip.user_ns["myvar"]
 
 def test_run_magic_preserve_code_block(ip):
-    """Test to assert preservation of non-option part of magic-block, while running magic."""
+    'Test to assert preservation of non-option part of magic-block, while running magic.'
     ip.user_ns["spaces"] = []
-    ip.run_line_magic(
-        "timeit", "-n1 -r1 spaces.append([s.count(' ') for s in ['document']])"
-    )
+    ip.run_line_magic("timeit", "-n1 -r1 spaces.append([s.count(' ') for s in ['document']])")
     assert ip.user_ns["spaces"] == [[0]]
 
 def test_timeit_shlex(ip):
-    """test shlex issues with timeit (#1109)"""
+    'test shlex issues with timeit (#1109)'
     ip.run_cell("def f(*a,**kw): pass")
     ip.run_line_magic("timeit", '-n1 "this is a bug".count(" ")')
     ip.run_line_magic("timeit", '-r1 -n1 f(" ", 1)')
@@ -85,8 +79,7 @@ def test_timeit_return(ip):
     assert res is not None
 
 def test_timeit_invalid_return(ip):
-    with pytest.raises(SyntaxError):
-        ip.run_line_magic("timeit", "return")
+    with pytest.raises(SyntaxError): ip.run_line_magic("timeit", "return")
 
 def test_env(ip):
     env = ip.run_line_magic("env", "")
@@ -97,12 +90,7 @@ def test_env_secret(ip):
     hidden = "<hidden>"
     with mock.patch.dict(
         os.environ,
-        {
-            "API_KEY": "abc123",
-            "SECRET_THING": "ssshhh",
-            "JUPYTER_TOKEN": "",
-            "VAR": "abc",
-        },
+        dict(API_KEY="abc123", SECRET_THING="ssshhh", JUPYTER_TOKEN="", VAR="abc"),
     ):
         env = ip.run_line_magic("env", "")
     assert env["API_KEY"] == hidden
@@ -132,13 +120,11 @@ def test_env_get_set_complex(ip):
 
 
 def test_env_set_bad_input(ip):
-    with pytest.raises(UsageError):
-        ip.run_line_magic("set_env", "var")
+    with pytest.raises(UsageError): ip.run_line_magic("set_env", "var")
 
 
 def test_env_set_whitespace(ip):
-    with pytest.raises(UsageError):
-        ip.run_line_magic("env", "var A=B")
+    with pytest.raises(UsageError): ip.run_line_magic("env", "var A=B")
 
 def test_time_no_var_expand(ip):
     ip.user_ns["a"] = 5
@@ -174,8 +160,7 @@ def test_time3(ip, capsys):
 
 @pytest.mark.parametrize('enc,unit', [('utf-8','μs'),('ascii','us')])
 def test_time_microseconds_display(enc, unit):
-    with mock.patch('sys.stdout', io.TextIOWrapper(io.BytesIO(),encoding=enc)):
-        assert _format_time(.000001) == f'1 {unit}'
+    with mock.patch('sys.stdout', io.TextIOWrapper(io.BytesIO(),encoding=enc)): assert _format_time(.000001) == f'1 {unit}'
 
 
 def test_timeit_special_syntax(ip):
@@ -254,6 +239,5 @@ def test_file_amend_and_unicode(ip, tmp_path):
 
 
 @pytest.mark.parametrize('cmd', ['sh','bash'])
-def test_script_defaults(ip, cmd):
-    assert cmd in ip.magics['cell']
+def test_script_defaults(ip, cmd): assert cmd in ip.magics['cell']
 

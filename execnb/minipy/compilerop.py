@@ -1,4 +1,4 @@
-"""IPython's cell compiler and traceback source cache."""
+"IPython's cell compiler and traceback source cache."
 # Copyright (C) 2010-2011 The IPython Development Team. BSD-3-Clause.
 
 import ast, codeop, hashlib, linecache

@@ -1,4 +1,4 @@
-"""IPython's execution callbacks."""
+"IPython's execution callbacks."
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 
 class EventManager:

@@ -1,4 +1,4 @@
-"""Captured execution on the installed IPython shell."""
+'Captured execution on the installed IPython shell.'
 import sys
 from fastcore.imports import in_notebook
 from IPython.core.displayhook import DisplayHook

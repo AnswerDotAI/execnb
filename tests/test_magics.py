@@ -1,4 +1,4 @@
-"""Magics adapted from IPython's test_magic, test_text and test_oinspect."""
+"Magics adapted from IPython's test_magic, test_text and test_oinspect."
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 from contextlib import closing
 import os, shutil, pytest

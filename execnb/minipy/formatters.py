@@ -1,4 +1,4 @@
-"""IPython rich display formatting, without traitlets configuration."""
+'IPython rich display formatting, without traitlets configuration.'
 # Adapted from IPython/core/formatters.py and IPython/utils/dir2.py (BSD-3-Clause).
 import builtins, inspect, traceback, types, warnings
 from functools import wraps
@@ -8,7 +8,7 @@ from .pretty import RepresentationPrinter, _type_pprinters
 
 
 def _get_real_method(obj, name):
-    """Ignore unbound methods on classes and proxies that claim to have every attribute."""
+    'Ignore unbound methods on classes and proxies that claim to have every attribute.'
     try:
         if getattr(obj, '_ipython_canary_method_should_not_exist_', None) is not None: return None
         method = getattr(obj, name, None)
@@ -30,7 +30,7 @@ def _catch_format_error(f):
 
 
 class _Formatter(dict):
-    """Registered printers take priority over the object's own representation."""
+    "Registered printers take priority over the object's own representation."
     def __init__(self, print_method):
         self.print_method = print_method
         if print_method is None: self.update(_type_pprinters)
@@ -74,8 +74,8 @@ def _mimebundle(obj, include, exclude):
 
 
 _methods = {'text/plain': None, 'text/html': '_repr_html_', 'text/markdown': '_repr_markdown_', 'image/svg+xml': '_repr_svg_',
-            'image/png': '_repr_png_', 'image/jpeg': '_repr_jpeg_', 'text/latex': '_repr_latex_', 'application/json': '_repr_json_',
-            'application/javascript': '_repr_javascript_', 'application/pdf': '_repr_pdf_'}
+    'image/png': '_repr_png_', 'image/jpeg': '_repr_jpeg_', 'text/latex': '_repr_latex_', 'application/json': '_repr_json_',
+    'application/javascript': '_repr_javascript_', 'application/pdf': '_repr_pdf_'}
 _return_types = {'image/png': (bytes,str), 'image/jpeg': (bytes,str), 'application/pdf': (bytes,str), 'application/json': (list,dict)}
 
 
@@ -83,7 +83,7 @@ class DisplayFormatter:
     def __init__(self): self.formatters = {mime: _Formatter(method) for mime,method in _methods.items()}
 
     def format(self, obj, include=None, exclude=None):
-        """Format an object as a (MIME bundle, MIME-keyed metadata) pair."""
+        'Format an object as a (MIME bundle, MIME-keyed metadata) pair.'
         if _ipython_display(obj): return {}, {}
         data,meta = _mimebundle(obj, include, exclude) or ({}, {})
         def wanted(mime): return (not include or mime in include) and (not exclude or mime not in exclude)

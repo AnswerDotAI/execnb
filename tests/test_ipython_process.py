@@ -1,6 +1,5 @@
 # Adapted from IPython/tests/test_process.py (BSD-3-Clause).
-import sys
-import pytest
+import sys, pytest
 
 
 def test_system(ip, tmp_path):
@@ -18,6 +17,5 @@ def test_system_quotes(ip):
 
 
 @pytest.mark.parametrize('code', ['"print (1)"', "'print (1)'", """'print ("1")'"""])
-def test_getoutput_quoted(ip, code):
-    assert ip.getoutput(f'"{sys.executable}" -c {code}').s == '1'
+def test_getoutput_quoted(ip, code): assert ip.getoutput(f'"{sys.executable}" -c {code}').s == '1'
 

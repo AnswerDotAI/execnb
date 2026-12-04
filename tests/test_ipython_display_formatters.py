@@ -1,4 +1,4 @@
-"""Adapted from IPython/tests/test_formatters.py."""
+'Adapted from IPython/tests/test_formatters.py.'
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 from functools import partialmethod
 from typing import NamedTuple
@@ -24,8 +24,7 @@ def test_ipython_display_formatter(ip):
 
 def test_pass_correct_include_exclude(ip):
     class Tester:
-        def _repr_mimebundle_(self, include, exclude):
-            return {"application/test": [include, exclude]}
+        def _repr_mimebundle_(self, include, exclude): return {"application/test": [include, exclude]}
     include, exclude = {"application/test", "b"}, {"b"}
     data, _ = ip.display_formatter.format(Tester(), include=include, exclude=exclude)
     assert data == {"application/test": [include, exclude]}

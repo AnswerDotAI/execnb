@@ -116,8 +116,7 @@ def capture_output(stdout=True, stderr=True, display=True):
 async def _run_async(self:_CaptureShell, code, stdout, stderr, verbose):
     prev_input,builtins.input = builtins.input,self._no_stdin
     try:
-        with self._capture(stdout and not verbose, stderr and not verbose) as c:
-            result = await run_cell(self, code, store_history=True)
+        with self._capture(stdout and not verbose, stderr and not verbose) as c: result = await run_cell(self, code, store_history=True)
     finally: builtins.input = prev_input
     return result,c
 
@@ -140,6 +139,7 @@ def _format_mimedata(k, v):
     if isinstance(v,bytes) and (k.startswith('image/') or k=='application/pdf'): return b64encode(v).decode()+'\n'
     return v
 
+# %% #b7e3665a
 def _mk_out(data, meta, output_type='display_data'):
     fd = {k:_format_mimedata(k,v) for k,v in data.items()}
     return dict(data=fd, metadata=meta, output_type=output_type)

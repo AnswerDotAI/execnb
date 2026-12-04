@@ -11,8 +11,7 @@ body 2
 """,
     """\
 get_ipython().run_cell_magic('foo', 'arg', 'body 1\\nbody 2\\n')
-""",
-)
+""")
 
 
 def test_cell_magic():
@@ -27,8 +26,7 @@ INDENT_SPACES = (
     """\
 if True:
    a = 3
-""",
-)
+""")
 
 INDENT_TABS = (
     """\
@@ -38,8 +36,7 @@ INDENT_TABS = (
     """\
 if True:
 \tb = 4
-""",
-)
+""")
 
 
 @pytest.mark.parametrize("sample,expected", [INDENT_SPACES, INDENT_TABS])
@@ -57,8 +54,7 @@ if True:
     # comment
 if True:
     a = 3
-""",
-)
+""")
 
 INDENT_TABS_COMMENT = (
     """\
@@ -70,8 +66,7 @@ if True:
 \t# comment
 if True:
 \tb = 4
-""",
-)
+""")
 
 
 INDENTED_CODE_WITH_ALIGNED_COMMENT = (
@@ -84,18 +79,15 @@ INDENTED_CODE_WITH_ALIGNED_COMMENT = (
 # comment
 x = 1
 print(x)
-""",
-)
+""")
 
 
 @pytest.mark.parametrize(
     "sample, expected",
-    [INDENT_SPACES_COMMENT, INDENT_TABS_COMMENT, INDENTED_CODE_WITH_ALIGNED_COMMENT],
-)
+    [INDENT_SPACES_COMMENT, INDENT_TABS_COMMENT, INDENTED_CODE_WITH_ALIGNED_COMMENT])
 def test_leading_indent_comment(sample, expected):
     assert ipt2.leading_indent(sample.splitlines(keepends=True)) == expected.splitlines(
-        keepends=True
-    )
+        keepends=True)
 
 
 LEADING_EMPTY_LINES = (
@@ -112,8 +104,7 @@ if True:
     a = 3
 
 b = 4
-""",
-)
+""")
 
 ONLY_EMPTY_LINES = (
     """\
@@ -123,8 +114,7 @@ ONLY_EMPTY_LINES = (
     """\
     \t
 
-""",
-)
+""")
 
 
 @pytest.mark.parametrize("sample,expected", [LEADING_EMPTY_LINES, ONLY_EMPTY_LINES])

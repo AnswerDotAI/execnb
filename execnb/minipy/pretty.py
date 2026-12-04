@@ -1,7 +1,5 @@
 """
-Python advanced pretty printer.  This pretty printer is intended to
-replace the old `pprint` python module which does not allow developers
-to provide their own pretty print callbacks.
+Python advanced pretty printer.  This pretty printer is intended to replace the old `pprint` python module which does not allow developers to provide their own pretty print callbacks.
 
 This module is based on ruby's `prettyprint.rb` library by `Tanaka Akira`.
 
@@ -23,10 +21,7 @@ To get a string of the output use `pretty`::
 Extending
 ---------
 
-The pretty library allows developers to add pretty printing rules for their
-own objects.  This process is straightforward.  All you have to do is to
-add a `_repr_pretty_` method to your object and call the methods on the
-pretty printer passed::
+The pretty library allows developers to add pretty printing rules for their own objects.  This process is straightforward.  All you have to do is to add a `_repr_pretty_` method to your object and call the methods on the pretty printer passed::
 
     class MyObject(object):
 
@@ -49,8 +44,7 @@ Here's an example for a class with a simple constructor::
             else:
                 p.pretty(ctor(a, b, c=c))
 
-Here is an example implementation of a `_repr_pretty_` method for a list
-subclass::
+Here is an example implementation of a `_repr_pretty_` method for a list subclass::
 
     class MyList(list):
 
@@ -65,20 +59,11 @@ subclass::
                             p.breakable()
                         p.pretty(item)
 
-The `cycle` parameter is `True` if pretty detected a cycle.  You *have* to
-react to that or the result is an infinite loop.  `p.text()` just adds
-non breaking text to the output, `p.breakable()` either adds a whitespace
-or breaks here.  If you pass it an argument it's used instead of the
-default space.  `p.pretty` prettyprints another object using the pretty print
-method.
+The `cycle` parameter is `True` if pretty detected a cycle.  You *have* to react to that or the result is an infinite loop.  `p.text()` just adds non breaking text to the output, `p.breakable()` either adds a whitespace or breaks here.  If you pass it an argument it's used instead of the default space.  `p.pretty` prettyprints another object using the pretty print method.
 
-The first parameter to the `group` function specifies the extra indentation
-of the next line.  In this example the next item will either be on the same
-line (if the items are short enough) or aligned with the right edge of the
-opening bracket of `MyList`.
+The first parameter to the `group` function specifies the extra indentation of the next line.  In this example the next item will either be on the same line (if the items are short enough) or aligned with the right edge of the opening bracket of `MyList`.
 
-If you just want to indent something you can use the group function
-without open / close parameters.  You can also use this code::
+If you just want to indent something you can use the group function without open / close parameters.  You can also use this code::
 
     with p.indent(2):
         ...
@@ -94,12 +79,7 @@ Inheritance diagram:
 """
 
 from contextlib import contextmanager
-import datetime
-import os
-import platform
-import re
-import sys
-import types
+import datetime, os, platform, re, sys, types
 from collections import Counter, OrderedDict, UserList, defaultdict, deque
 from inspect import signature
 from io import StringIO
@@ -122,28 +102,20 @@ _re_pattern_type = type(re.compile(''))
 def _safe_getattr(obj, attr, default=None):
     """Safe version of getattr.
 
-    Same as getattr, but will return ``default`` on any Exception,
-    rather than raising.
+    Same as getattr, but will return ``default`` on any Exception, rather than raising.
     """
-    try:
-        return getattr(obj, attr, default)
-    except Exception:
-        return default
+    try: return getattr(obj, attr, default)
+    except Exception: return default
 
 def _sorted_for_pprint(items):
     """
-    Sort the given items for pretty printing. Since some predictable
-    sorting is better than no sorting at all, we sort on the string
-    representation if normal sorting fails.
+    Sort the given items for pretty printing. Since some predictable sorting is better than no sorting at all, we sort on the string representation if normal sorting fails.
     """
     items = list(items)
-    try:
-        return sorted(items)
+    try: return sorted(items)
     except Exception:
-        try:
-            return sorted(items, key=str)
-        except Exception:
-            return items
+        try: return sorted(items, key=str)
+        except Exception: return items
 
 def pretty(obj, verbose=False, max_width=79, newline='\n', max_seq_length=MAX_SEQ_LENGTH):
     """
@@ -171,28 +143,21 @@ class _PrettyPrinterBase:
 
     @contextmanager
     def indent(self, indent):
-        """with statement support for indenting/dedenting."""
+        'with statement support for indenting/dedenting.'
         self.indentation += indent
-        try:
-            yield
-        finally:
-            self.indentation -= indent
+        try: yield
+        finally: self.indentation -= indent
 
     @contextmanager
     def group(self, indent=0, open='', close=''):
-        """like begin_group / end_group but for the with statement."""
+        'like begin_group / end_group but for the with statement.'
         self.begin_group(indent, open)
-        try:
-            yield
-        finally:
-            self.end_group(indent, close)
+        try: yield
+        finally: self.end_group(indent, close)
 
 class PrettyPrinter(_PrettyPrinterBase):
     """
-    Baseclass for the `RepresentationPrinter` prettyprinter that is used to
-    generate pretty reprs of objects.  Contrary to the `RepresentationPrinter`
-    this printer knows nothing about the default pprinters or the `_repr_pretty_`
-    callback method.
+    Baseclass for the `RepresentationPrinter` prettyprinter that is used to generate pretty reprs of objects.  Contrary to the `RepresentationPrinter` this printer knows nothing about the default pprinters or the `_repr_pretty_` callback method.
     """
 
     def __init__(self, output, max_width=79, newline='\n', max_seq_length=MAX_SEQ_LENGTH):
@@ -222,12 +187,11 @@ class PrettyPrinter(_PrettyPrinterBase):
     def _break_outer_groups(self):
         while self.max_width < self.output_width + self.buffer_width:
             group = self.group_queue.deq()
-            if not group:
-                return
+            if not group: return
             self._break_one_group(group)
 
     def text(self, obj):
-        """Add literal text to the output."""
+        'Add literal text to the output.'
         width = len(obj)
         if self.buffer:
             text = self.buffer[-1]
@@ -243,9 +207,7 @@ class PrettyPrinter(_PrettyPrinterBase):
 
     def breakable(self, sep=' '):
         """
-        Add a breakable separator to the output.  This does not mean that it
-        will automatically break here.  If no breaking on this position takes
-        place the `sep` is inserted which default to one space.
+        Add a breakable separator to the output.  This does not mean that it will automatically break here.  If no breaking on this position takes place the `sep` is inserted which default to one space.
         """
         width = len(sep)
         group = self.group_stack[-1]
@@ -265,8 +227,7 @@ class PrettyPrinter(_PrettyPrinterBase):
         Explicitly insert a newline into the output, maintaining correct indentation.
         """
         group = self.group_queue.deq()
-        if group:
-            self._break_one_group(group)
+        if group: self._break_one_group(group)
         self.flush()
         self.output.write(self.newline)
         self.output.write(' ' * self.indentation)
@@ -276,20 +237,16 @@ class PrettyPrinter(_PrettyPrinterBase):
 
     def begin_group(self, indent=0, open=''):
         """
-        Begin a group.
-        The first parameter specifies the indentation for the next line (usually
-        the width of the opening text), the second the opening text.  All
-        parameters are optional.
+        Begin a group. The first parameter specifies the indentation for the next line (usually the width of the opening text), the second the opening text.  All parameters are optional.
         """
-        if open:
-            self.text(open)
+        if open: self.text(open)
         group = Group(self.group_stack[-1].depth + 1)
         self.group_stack.append(group)
         self.group_queue.enq(group)
         self.indentation += indent
 
     def _enumerate(self, seq):
-        """like enumerate, but with an upper limit on the number of items"""
+        'like enumerate, but with an upper limit on the number of items'
         for idx, x in enumerate(seq):
             if self.max_seq_length and idx >= self.max_seq_length:
                 self.text(',')
@@ -299,72 +256,55 @@ class PrettyPrinter(_PrettyPrinterBase):
             yield idx, x
 
     def end_group(self, dedent=0, close=''):
-        """End a group. See `begin_group` for more details."""
+        'End a group. See `begin_group` for more details.'
         self.indentation -= dedent
         group = self.group_stack.pop()
-        if not group.breakables:
-            self.group_queue.remove(group)
-        if close:
-            self.text(close)
+        if not group.breakables: self.group_queue.remove(group)
+        if close: self.text(close)
 
     def flush(self):
-        """Flush data that is left in the buffer."""
-        for data in self.buffer:
-            self.output_width += data.output(self.output, self.output_width)
+        'Flush data that is left in the buffer.'
+        for data in self.buffer: self.output_width += data.output(self.output, self.output_width)
         self.buffer.clear()
         self.buffer_width = 0
 
 
 def _get_mro(obj_class):
-    """ Get a reasonable method resolution order of a class and its superclasses
-    for both old-style and new-style classes.
-    """
+    'Get a reasonable method resolution order of a class and its superclasses for both old-style and new-style classes.'
     if not hasattr(obj_class, '__mro__'):
         # Old-style class. Mix in object to make a fake new-style class.
-        try:
-            obj_class = type(obj_class.__name__, (obj_class, object), {})
+        try: obj_class = type(obj_class.__name__, (obj_class, object), {})
         except TypeError:
             # Old-style extension type that does not descend from object.
             # FIXME: try to construct a more thorough MRO.
             mro = [obj_class]
-        else:
-            mro = obj_class.__mro__[1:-1]
-    else:
-        mro = obj_class.__mro__
+        else: mro = obj_class.__mro__[1:-1]
+    else: mro = obj_class.__mro__
     return mro
 
 
 class RepresentationPrinter(PrettyPrinter):
     """
-    Special pretty printer that has a `pretty` method that calls the pretty
-    printer for a python object.
+    Special pretty printer that has a `pretty` method that calls the pretty printer for a python object.
 
-    This class stores processing data on `self` so you must *never* use
-    this class in a threaded environment.  Always lock it or reinstanciate
-    it.
+    This class stores processing data on `self` so you must *never* use this class in a threaded environment.  Always lock it or reinstanciate it.
 
-    Instances also have a verbose flag callbacks can access to control their
-    output.  For example the default instance repr prints all attributes and
-    methods that are not prefixed by an underscore if the printer is in
-    verbose mode.
+    Instances also have a verbose flag callbacks can access to control their output.  For example the default instance repr prints all attributes and methods that are not prefixed by an underscore if the printer is in verbose mode.
     """
 
-    def __init__(self, output, verbose=False, max_width=79, newline='\n',
-        singleton_pprinters=None, type_pprinters=None,
+    def __init__(self, output, verbose=False, max_width=79, newline='\n', singleton_pprinters=None, type_pprinters=None,
         max_seq_length=MAX_SEQ_LENGTH):
 
         PrettyPrinter.__init__(self, output, max_width, newline, max_seq_length=max_seq_length)
         self.verbose = verbose
         self.stack = []
-        if singleton_pprinters is None:
-            singleton_pprinters = _singleton_pprinters.copy()
+        if singleton_pprinters is None: singleton_pprinters = _singleton_pprinters.copy()
         self.singleton_pprinters = singleton_pprinters
-        if type_pprinters is None:
-            type_pprinters = _type_pprinters.copy()
+        if type_pprinters is None: type_pprinters = _type_pprinters.copy()
         self.type_pprinters = type_pprinters
 
     def pretty(self, obj):
-        """Pretty print the given object."""
+        'Pretty print the given object.'
         obj_id = id(obj)
         cycle = obj_id in self.stack
         self.stack.append(obj_id)
@@ -372,12 +312,9 @@ class RepresentationPrinter(PrettyPrinter):
         try:
             obj_class = _safe_getattr(obj, '__class__', None) or type(obj)
             # First try to find registered singleton printers for the type.
-            try:
-                printer = self.singleton_pprinters[obj_id]
-            except (TypeError, KeyError):
-                pass
-            else:
-                return printer(obj, self, cycle)
+            try: printer = self.singleton_pprinters[obj_id]
+            except (TypeError, KeyError): pass
+            else: return printer(obj, self, cycle)
             # Next walk the mro and check for either:
             #   1) a registered printer
             #   2) a _repr_pretty_ method
@@ -391,8 +328,7 @@ class RepresentationPrinter(PrettyPrinter):
                 # callability.
                 if '_repr_pretty_' in cls.__dict__:
                     meth = cls._repr_pretty_
-                    if callable(meth):
-                        return meth(obj, self, cycle)
+                    if callable(meth): return meth(obj, self, cycle)
                 if (
                     cls is not object
                     # check if cls defines __repr__
@@ -413,8 +349,7 @@ class RepresentationPrinter(PrettyPrinter):
 
 class Printable:
 
-    def output(self, stream, output_width):
-        return output_width
+    def output(self, stream, output_width): return output_width
 
 
 class Text(Printable):
@@ -424,8 +359,7 @@ class Text(Printable):
         self.width = 0
 
     def output(self, stream, output_width):
-        for obj in self.objs:
-            stream.write(obj)
+        for obj in self.objs: stream.write(obj)
         return output_width + self.width
 
     def add(self, obj, width):
@@ -449,8 +383,7 @@ class Breakable(Printable):
             stream.write(self.pretty.newline)
             stream.write(' ' * self.indentation)
             return self.indentation
-        if not self.group.breakables:
-            self.pretty.group_queue.remove(self.group)
+        if not self.group.breakables: self.pretty.group_queue.remove(self.group)
         stream.write(self.obj)
         return output_width + self.width
 
@@ -467,13 +400,11 @@ class GroupQueue:
 
     def __init__(self, *groups):
         self.queue = []
-        for group in groups:
-            self.enq(group)
+        for group in groups: self.enq(group)
 
     def enq(self, group):
         depth = group.depth
-        while depth > len(self.queue) - 1:
-            self.queue.append([])
+        while depth > len(self.queue) - 1: self.queue.append([])
         self.queue[depth].append(group)
 
     def deq(self):
@@ -483,32 +414,26 @@ class GroupQueue:
                     del stack[idx]
                     group.want_break = True
                     return group
-            for group in stack:
-                group.want_break = True
+            for group in stack: group.want_break = True
             del stack[:]
 
     def remove(self, group):
-        try:
-            self.queue[group.depth].remove(group)
-        except ValueError:
-            pass
+        try: self.queue[group.depth].remove(group)
+        except ValueError: pass
 
 
 class RawText:
     """ Object such that ``p.pretty(RawText(value))`` is the same as ``p.text(value)``.
 
-    An example usage of this would be to show a list as binary numbers, using
-    ``p.pretty([RawText(bin(i)) for i in integers])``.
+    An example usage of this would be to show a list as binary numbers, using ``p.pretty([RawText(bin(i)) for i in integers])``.
     """
-    def __init__(self, value):
-        self.value = value
+    def __init__(self, value): self.value = value
 
-    def _repr_pretty_(self, p, cycle):
-        p.text(self.value)
+    def _repr_pretty_(self, p, cycle): p.text(self.value)
 
 
 class CallExpression:
-    """ Object which emits a line-wrapped call expression in the form `__name(*args, **kwargs)` """
+    ' Object which emits a line-wrapped call expression in the form `__name(*args, **kwargs)` '
     def __init__(__self, __name, *args, **kwargs):
         # dunders are to avoid clashes with kwargs, as python's name managing
         # will kick in.
@@ -519,8 +444,7 @@ class CallExpression:
 
     @classmethod
     def factory(cls, name):
-        def inner(*args, **kwargs):
-            return cls(name, *args, **kwargs)
+        def inner(*args, **kwargs): return cls(name, *args, **kwargs)
         return inner
 
     def _repr_pretty_(self, p, cycle):
@@ -543,30 +467,26 @@ class CallExpression:
             for arg_name, arg in self.kwargs.items():
                 new_item()
                 arg_prefix = arg_name + "="
-                with p.group(len(arg_prefix), arg_prefix):
-                    p.pretty(arg)
+                with p.group(len(arg_prefix), arg_prefix): p.pretty(arg)
 
 
 class RawStringLiteral:
-    """ Wrapper that shows a string with a `r` prefix """
-    def __init__(self, value):
-        self.value = value
+    ' Wrapper that shows a string with a `r` prefix '
+    def __init__(self, value): self.value = value
 
     def _repr_pretty_(self, p, cycle):
         base_repr = repr(self.value)
         if base_repr[:1] in 'uU':
             base_repr = base_repr[1:]
             prefix = 'ur'
-        else:
-            prefix = 'r'
+        else: prefix = 'r'
         base_repr = prefix + base_repr.replace('\\\\', '\\')
         p.text(base_repr)
 
 
 def _default_pprint(obj, p, cycle):
     """
-    The default print function.  Used if an object does not provide one and
-    it's none of the builtin objects.
+    The default print function.  Used if an object does not provide one and it's none of the builtin objects.
     """
     klass = _safe_getattr(obj, '__class__', None) or type(obj)
     if _safe_getattr(klass, '__repr__', None) is not object.__repr__:
@@ -576,20 +496,15 @@ def _default_pprint(obj, p, cycle):
     p.begin_group(1, '<')
     p.pretty(klass)
     p.text(' at 0x%x' % id(obj))
-    if cycle:
-        p.text(' ...')
+    if cycle: p.text(' ...')
     elif p.verbose:
         first = True
         for key in dir(obj):
             if not key.startswith('_'):
-                try:
-                    value = getattr(obj, key)
-                except AttributeError:
-                    continue
-                if isinstance(value, types.MethodType):
-                    continue
-                if not first:
-                    p.text(',')
+                try: value = getattr(obj, key)
+                except AttributeError: continue
+                if isinstance(value, types.MethodType): continue
+                if not first: p.text(',')
                 p.breakable()
                 p.text(key)
                 p.text('=')
@@ -603,12 +518,10 @@ def _default_pprint(obj, p, cycle):
 
 def _seq_pprinter_factory(start, end):
     """
-    Factory that returns a pprint function useful for sequences.  Used by
-    the default pprint for tuples and lists.
+    Factory that returns a pprint function useful for sequences.  Used by the default pprint for tuples and lists.
     """
     def inner(obj, p, cycle):
-        if cycle:
-            return p.text(start + '...' + end)
+        if cycle: return p.text(start + '...' + end)
         step = len(start)
         p.begin_group(step, start)
         for idx, x in p._enumerate(obj):
@@ -628,8 +541,7 @@ def _set_pprinter_factory(start, end):
     Factory that returns a pprint function useful for sets and frozensets.
     """
     def inner(obj, p, cycle):
-        if cycle:
-            return p.text(start + '...' + end)
+        if cycle: return p.text(start + '...' + end)
         if len(obj) == 0:
             # Special case.
             p.text(type(obj).__name__ + '()')
@@ -637,10 +549,8 @@ def _set_pprinter_factory(start, end):
             step = len(start)
             p.begin_group(step, start)
             # Like dictionary keys, we will try to sort the items if there aren't too many
-            if not (p.max_seq_length and len(obj) >= p.max_seq_length):
-                items = _sorted_for_pprint(obj)
-            else:
-                items = obj
+            if not (p.max_seq_length and len(obj) >= p.max_seq_length): items = _sorted_for_pprint(obj)
+            else: items = obj
             for idx, x in p._enumerate(items):
                 if idx:
                     p.text(',')
@@ -652,12 +562,10 @@ def _set_pprinter_factory(start, end):
 
 def _dict_pprinter_factory(start, end):
     """
-    Factory that returns a pprint function used by the default pprint of
-    dicts and dict proxies.
+    Factory that returns a pprint function used by the default pprint of dicts and dict proxies.
     """
     def inner(obj, p, cycle):
-        if cycle:
-            return p.text('{...}')
+        if cycle: return p.text('{...}')
         step = len(start)
         p.begin_group(step, start)
         keys = obj.keys()
@@ -673,7 +581,7 @@ def _dict_pprinter_factory(start, end):
 
 
 def _super_pprint(obj, p, cycle):
-    """The pprint for the super type."""
+    'The pprint for the super type.'
     p.begin_group(8, '<super: ')
     p.pretty(obj.__thisclass__)
     p.text(',')
@@ -681,15 +589,13 @@ def _super_pprint(obj, p, cycle):
     if platform.python_implementation() == "PyPy": # In PyPy, super() objects don't have __self__ attributes
         dself = obj.__repr__.__self__
         p.pretty(None if dself is obj else dself)
-    else:
-        p.pretty(obj.__self__)
+    else: p.pretty(obj.__self__)
     p.end_group(8, '>')
 
 
 
 class _ReFlags:
-    def __init__(self, value):
-        self.value = value
+    def __init__(self, value): self.value = value
 
     def _repr_pretty_(self, p, cycle):
         done_one = False
@@ -703,32 +609,27 @@ class _ReFlags:
             "DEBUG",
         ):
             if self.value & getattr(re, flag):
-                if done_one:
-                    p.text('|')
+                if done_one: p.text('|')
                 p.text('re.' + flag)
                 done_one = True
 
 
 def _re_pattern_pprint(obj, p, cycle):
-    """The pprint function for regular expression patterns."""
+    'The pprint function for regular expression patterns.'
     re_compile = CallExpression.factory('re.compile')
-    if obj.flags:
-        p.pretty(re_compile(RawStringLiteral(obj.pattern), _ReFlags(obj.flags)))
-    else:
-        p.pretty(re_compile(RawStringLiteral(obj.pattern)))
+    if obj.flags: p.pretty(re_compile(RawStringLiteral(obj.pattern), _ReFlags(obj.flags)))
+    else: p.pretty(re_compile(RawStringLiteral(obj.pattern)))
 
 
 def _types_simplenamespace_pprint(obj, p, cycle):
-    """The pprint function for types.SimpleNamespace."""
+    'The pprint function for types.SimpleNamespace.'
     namespace = CallExpression.factory('namespace')
-    if cycle:
-        p.pretty(namespace(RawText("...")))
-    else:
-        p.pretty(namespace(**obj.__dict__))
+    if cycle: p.pretty(namespace(RawText("...")))
+    else: p.pretty(namespace(**obj.__dict__))
 
 
 def _type_pprint(obj, p, cycle):
-    """The pprint for classes and types."""
+    'The pprint for classes and types.'
     # Heap allocated types might not have the module attribute,
     # and others may set it to None.
 
@@ -748,55 +649,43 @@ def _type_pprint(obj, p, cycle):
             raise Exception("Try __name__")
     except Exception:
         name = obj.__name__
-        if not isinstance(name, str):
-            name = '<unknown type>'
+        if not isinstance(name, str): name = '<unknown type>'
 
-    if mod in (None, '__builtin__', 'builtins', 'exceptions'):
-        p.text(name)
-    else:
-        p.text(mod + '.' + name)
+    if mod in (None, '__builtin__', 'builtins', 'exceptions'): p.text(name)
+    else: p.text(mod + '.' + name)
 
 
 def _repr_pprint(obj, p, cycle):
-    """A pprint that just redirects to the normal repr function."""
+    'A pprint that just redirects to the normal repr function.'
     # Find newlines and replace them with p.break_()
     output = repr(obj)
     lines = output.splitlines()
     with p.group():
         for idx, output_line in enumerate(lines):
-            if idx:
-                p.break_()
+            if idx: p.break_()
             p.text(output_line)
 
 
 def _function_pprint(obj, p, cycle):
-    """Base pprint for all functions and builtin functions."""
+    'Base pprint for all functions and builtin functions.'
     name = _safe_getattr(obj, '__qualname__', obj.__name__)
     mod = obj.__module__
-    if mod and mod not in ('__builtin__', 'builtins', 'exceptions'):
-        name = mod + '.' + name
-    try:
-       func_def = name + str(signature(obj))
-    except ValueError:
-       func_def = name
+    if mod and mod not in ('__builtin__', 'builtins', 'exceptions'): name = mod + '.' + name
+    try: func_def = name + str(signature(obj))
+    except ValueError: func_def = name
     p.text('<function %s>' % func_def)
 
 
 def _exception_pprint(obj, p, cycle):
-    """Base pprint for all exceptions."""
+    'Base pprint for all exceptions.'
     name = getattr(obj.__class__, '__qualname__', obj.__class__.__name__)
-    if obj.__class__.__module__ not in ('exceptions', 'builtins'):
-        name = '{}.{}'.format(obj.__class__.__module__, name)
+    if obj.__class__.__module__ not in ('exceptions', 'builtins'): name = '{}.{}'.format(obj.__class__.__module__, name)
 
     p.pretty(CallExpression(name, *getattr(obj, 'args', ())))
 
 
 #: the exception base
-_exception_base: type
-try:
-    _exception_base = BaseException
-except NameError:
-    _exception_base = Exception
+_exception_base = BaseException
 
 
 #: printers for builtin types
@@ -818,14 +707,12 @@ _type_pprinters = {
     types.SimpleNamespace:      _types_simplenamespace_pprint,
     datetime.datetime:          _repr_pprint,
     datetime.timedelta:         _repr_pprint,
-    _exception_base:            _exception_pprint
-}
+    _exception_base:            _exception_pprint}
 
 # render os.environ like a dict
 _env_type = type(os.environ)
 # future-proof in case os.environ becomes a plain dict?
-if _env_type is not dict:
-    _type_pprinters[_env_type] = _dict_pprinter_factory('environ{', '}')
+if _env_type is not dict: _type_pprinters[_env_type] = _dict_pprinter_factory('environ{', '}')
 
 _type_pprinters[types.MappingProxyType] = _dict_pprinter_factory("mappingproxy({", "})")
 _type_pprinters[slice] = _repr_pprint
@@ -846,51 +733,37 @@ def for_type(typ, func):
 
 
 #: printers for the default singletons
-_singleton_pprinters = dict.fromkeys(map(id, [None, True, False, Ellipsis,
-                                      NotImplemented]), _repr_pprint)
+_singleton_pprinters = dict.fromkeys(map(id, [None, True, False, Ellipsis, NotImplemented]), _repr_pprint)
 
 
 def _defaultdict_pprint(obj, p, cycle):
     cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    else:
-        p.pretty(cls_ctor(obj.default_factory, dict(obj)))
+    if cycle: p.pretty(cls_ctor(RawText("...")))
+    else: p.pretty(cls_ctor(obj.default_factory, dict(obj)))
 
 def _ordereddict_pprint(obj, p, cycle):
     cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    elif len(obj):
-        p.pretty(cls_ctor(list(obj.items())))
-    else:
-        p.pretty(cls_ctor())
+    if cycle: p.pretty(cls_ctor(RawText("...")))
+    elif len(obj): p.pretty(cls_ctor(list(obj.items())))
+    else: p.pretty(cls_ctor())
 
 def _deque_pprint(obj, p, cycle):
     cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    elif obj.maxlen is not None:
-        p.pretty(cls_ctor(list(obj), maxlen=obj.maxlen))
-    else:
-        p.pretty(cls_ctor(list(obj)))
+    if cycle: p.pretty(cls_ctor(RawText("...")))
+    elif obj.maxlen is not None: p.pretty(cls_ctor(list(obj), maxlen=obj.maxlen))
+    else: p.pretty(cls_ctor(list(obj)))
 
 def _counter_pprint(obj, p, cycle):
     cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    elif len(obj):
-        p.pretty(cls_ctor(dict(obj.most_common())))
-    else:
-        p.pretty(cls_ctor())
+    if cycle: p.pretty(cls_ctor(RawText("...")))
+    elif len(obj): p.pretty(cls_ctor(dict(obj.most_common())))
+    else: p.pretty(cls_ctor())
 
 
 def _userlist_pprint(obj, p, cycle):
     cls_ctor = CallExpression.factory(obj.__class__.__name__)
-    if cycle:
-        p.pretty(cls_ctor(RawText("...")))
-    else:
-        p.pretty(cls_ctor(obj.data))
+    if cycle: p.pretty(cls_ctor(RawText("...")))
+    else: p.pretty(cls_ctor(obj.data))
 
 
 for_type(defaultdict, _defaultdict_pprint)

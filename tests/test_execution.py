@@ -1,4 +1,4 @@
-"""Cell execution adapted from IPython's test_interactiveshell and test_compilerop."""
+"Cell execution adapted from IPython's test_interactiveshell and test_compilerop."
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 
 import asyncio, inspect, pickle

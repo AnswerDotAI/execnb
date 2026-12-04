@@ -1,1 +1,1 @@
-"""IPython cell execution and display for execnb's lean backend."""
+"IPython cell execution and display for execnb's lean backend."

@@ -18,7 +18,7 @@ def test_pinfo_type_and_docstring_no_source(ip, source, capsys):
 
 def test_pinfo_docstring_and_source(ip, capsys):
     def foo():
-        """foo has a docstring"""
+        'foo has a docstring'
     ip.user_ns['foo'] = foo
     ip.run_cell('foo?').raise_error()
     assert 'foo has a docstring' in capsys.readouterr().out
@@ -30,7 +30,7 @@ def test_pinfo_property_and_nested_dotted_name(ip, capsys):
     class A:
         @property
         def foo(self):
-            """property on A"""
+            'property on A'
             raise NotImplementedError
     a = A()
     a.a = A()
@@ -43,9 +43,9 @@ def test_pinfo_property_and_nested_dotted_name(ip, capsys):
 
 def test_line_cell_info(ip, capsys):
     def line_foo(line):
-        """I am line foo"""
+        'I am line foo'
     def cell_foo(line, cell):
-        """I am cell foo"""
+        'I am cell foo'
     ip.register_magic_function(line_foo, 'line','foo')
     ip.register_magic_function(cell_foo, 'cell','foo')
     for name, doc in [('foo','I am line foo'),('%foo','I am line foo'),('%%foo','I am cell foo')]:

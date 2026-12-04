@@ -1,4 +1,4 @@
-"""IPython's in-process cell execution without the terminal or history manager."""
+"IPython's in-process cell execution without the terminal or history manager."
 # Copyright (C) 2001 Janko Hauser; 2001-2007 Fernando Perez;
 # 2008-2011 The IPython Development Team. BSD-3-Clause.
 
@@ -91,7 +91,7 @@ class InteractiveShell(MagicsMixin):
         return result
 
     async def run_cell_async(self, raw_cell, store_history=False, silent=False, shell_futures=True, *,
-                             transformed_cell=None, preprocessing_exc_tuple=None, cell_id=None, cell_meta=None):
+        transformed_cell=None, preprocessing_exc_tuple=None, cell_id=None, cell_meta=None):
         if transformed_cell is None: raise TypeError('Pass the result of transform_cell via transformed_cell.')
         info = ExecutionInfo(raw_cell, store_history, silent, shell_futures, cell_id, cell_meta, transformed_cell)
         result = ExecutionResult(info)
@@ -118,8 +118,7 @@ class InteractiveShell(MagicsMixin):
             except (SyntaxError, OverflowError, ValueError, TypeError, MemoryError) as e:
                 result.error_before_exec = e
                 self.showtraceback()
-            finally:
-                self.displayhook.exec_result, sys.displayhook = previous_result, previous_hook
+            finally: self.displayhook.exec_result, sys.displayhook = previous_result, previous_hook
         return self._store_result(result)
 
     async def run_ast_nodes(self, nodelist, cell_name, interactivity, compiler, result):

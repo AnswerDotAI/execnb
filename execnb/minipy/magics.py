@@ -1,4 +1,4 @@
-"""Line and cell magics for in-process notebook execution."""
+'Line and cell magics for in-process notebook execution.'
 # Copyright (c) IPython Development Team.
 # Distributed under the terms of the Modified BSD License.
 
@@ -62,7 +62,7 @@ class MagicsMixin:
         self.magics = dict(line=line, cell=cell)
 
     def register_magic_function(self, func, magic_kind='line', magic_name=None):
-        """Register f(line), f(line, cell), or f(line, cell=None) as a magic."""
+        'Register f(line), f(line, cell), or f(line, cell=None) as a magic.'
         if magic_kind not in ('line', 'cell', 'line_cell'): raise ValueError(f'Unknown magic kind: {magic_kind}')
         for kind in magic_kind.split('_'): self.magics[kind][magic_name or func.__name__] = func
 
@@ -89,12 +89,12 @@ class MagicsMixin:
         return fn(line, cell)
 
     def lsmagic(self, line=''):
-        """List registered line and cell magics. Use -j or --json to return a dictionary."""
+        'List registered line and cell magics. Use -j or --json to return a dictionary.'
         opts, rest = _opts(shlex.split(line), 'j', ['json'])
         if rest: raise UsageError(f'Unrecognized arguments: {" ".join(rest)}')
         if opts:
             return {kind:{name:type(fn.__self__).__name__ if hasattr(fn, '__self__') else 'Other' for name,fn in funcs.items()}
-                    for kind,funcs in self.magics.items()}
+                for kind,funcs in self.magics.items()}
         out = []
         for kind, prefix in (('line','%'), ('cell','%%')):
             out += [f'Available {kind} magics:', '  '.join(prefix+k for k in sorted(self.magics[kind])), '']
@@ -103,7 +103,7 @@ class MagicsMixin:
     def show_usage(self): print(self.lsmagic())
 
     def _run_script(self, line):
-        """Run a Python script as __main__ and copy its variables to the shell; -i uses the live namespace."""
+        'Run a Python script as __main__ and copy its variables to the shell; -i uses the live namespace.'
         tokens = script_argv(line)
         opts, files = _opts([arg for arg,_ in tokens], 'i')
         if not files: raise UsageError('%run requires a Python script filename.')
@@ -111,13 +111,13 @@ class MagicsMixin:
         run_script(self, tokens[-len(files):], '-i' in opts)
 
     def who_ls(self, line=''):
-        """Return sorted user variables, optionally restricted to the given type names."""
+        'Return sorted user variables, optionally restricted to the given type names.'
         missing, types = object(), line.split()
         return sorted(name for name, val in self.user_ns.items() if not name.startswith('_')
-                      and self.user_ns_hidden.get(name, missing) is not val and (not types or type(val).__name__ in types))
+            and self.user_ns_hidden.get(name, missing) is not val and (not types or type(val).__name__ in types))
 
     def _soft_reset(self, line):
-        """Remove names listed by %who_ls. Only the forced soft form, %reset -sf, is supported."""
+        'Remove names listed by %who_ls. Only the forced soft form, %reset -sf, is supported.'
         opts, args = _opts(shlex.split(line), 'sf')
         if args or set(opts) != {'-s', '-f'}: raise UsageError('Lean execnb supports only a forced soft reset: %reset -sf.')
         for name in self.who_ls(): del self.user_ns[name]
@@ -129,7 +129,7 @@ class MagicsMixin:
         return names
 
     def who(self, line=''):
-        """Print user variable names, optionally restricted by type."""
+        'Print user variable names, optionally restricted by type.'
         if not (names := self._who_names(line)): return
         for i, name in enumerate(names, 1):
             print(name+'\t', end=' ')
@@ -137,7 +137,7 @@ class MagicsMixin:
         print()
 
     def whos(self, line=''):
-        """Show the types and values of user variables, summarizing arrays and long values."""
+        'Show the types and values of user variables, summarizing arrays and long values.'
         if not (names := self._who_names(line)): return
         values = [self.user_ns[n] for n in names]
         types = [type(v).__name__ for v in values]
@@ -168,8 +168,7 @@ class MagicsMixin:
         sys.stdout.write(p.stdout)
         self.user_ns['_exit_code'] = p.returncode
 
-    def getoutput(self, cmd):
-        return SList(_foreground(self.var_expand(cmd, 1)).stdout.splitlines())
+    def getoutput(self, cmd): return SList(_foreground(self.var_expand(cmd, 1)).stdout.splitlines())
 
     def pwd(self, line): return os.getcwd()
 
@@ -180,7 +179,7 @@ class MagicsMixin:
         if '-q' not in opts: print(os.getcwd())
 
     def env(self, line):
-        """Get or set a variable, or list the environment with likely secrets hidden."""
+        'Get or set a variable, or list the environment with likely secrets hidden.'
         line = line.strip()
         if not line: return {k:'<hidden>' if any(s in k.lower() for s in ('key','token','secret')) else v for k,v in os.environ.items()}
         if '=' in line or ' ' in line: return self.set_env(line)
@@ -228,14 +227,14 @@ class MagicsMixin:
             select_figure_format(self, fmt)
 
     def config(self, line):
-        """Set InlineBackend.figure_format for inline Matplotlib plots."""
+        'Set InlineBackend.figure_format for inline Matplotlib plots.'
         name,eq,value = line.partition('=')
         if not eq or name.strip() != 'InlineBackend.figure_format':
             raise UsageError('Lean execnb only supports %config InlineBackend.figure_format = value. Other settings require execnb[ipython].')
         self._set_figure_format(eval(value.strip(), self.user_ns))
 
     def matplotlib(self, line):
-        """Enable inline figure display."""
+        'Enable inline figure display.'
         if line.strip() not in ('','inline'): raise UsageError('Lean execnb supports %matplotlib inline. Other backends require execnb[ipython].')
         from .inline import configure_inline_support
         configure_inline_support(self)
@@ -258,7 +257,9 @@ class MagicsMixin:
             print(f'Object `{name}` not found.')
             return
         if source:
-            try: print(inspect.getsource(obj)); return
+            try:
+                print(inspect.getsource(obj))
+                return
             except (TypeError, OSError): pass
         if callable(obj):
             try: print(f'Signature: {name}{inspect.signature(obj)}')
@@ -292,13 +293,14 @@ class MagicsMixin:
         # A return or break might compile inside the timer but is illegal in a normal cell.
         compile(ast_setup, '<magic-timeit-setup>', 'exec')
         compile(ast_stmt, '<magic-timeit-stmt>', 'exec')
-        template = ast.parse('def inner(_it, _timer):\n'
-                             '    setup\n'
-                             '    _t0 = _timer()\n'
-                             '    for _i in _it:\n'
-                             '        stmt\n'
-                             '    _t1 = _timer()\n'
-                             '    return _t1 - _t0\n')
+        template = ast.parse('''def inner(_it, _timer):
+    setup
+    _t0 = _timer()
+    for _i in _it:
+        stmt
+    _t1 = _timer()
+    return _t1 - _t0
+''')
         timing_ast = ast.fix_missing_locations(TimeitTemplateFiller(ast_setup, ast_stmt).visit(template))
         t0 = clock()
         code = compile(timing_ast, '<magic-timeit>', 'exec')
@@ -324,7 +326,7 @@ class MagicsMixin:
         if '-o' in opts: return result
 
     def time(self, line='', cell=None, local_ns=None):
-        """Print CPU and wall time and return the last expression; --no-raise-error suppresses ordinary runtime exceptions."""
+        'Print CPU and wall time and return the last expression; --no-raise-error suppresses ordinary runtime exceptions.'
         try: opts, extra = _time_args.parse_known_args(arg_split(line))
         except argparse.ArgumentError as e: raise UsageError(str(e)) from e
         if opts.no_raise_error: line = ' '.join(extra)

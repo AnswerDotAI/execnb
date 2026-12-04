@@ -1,4 +1,4 @@
-"""Inline Matplotlib figures for cell execution."""
+'Inline Matplotlib figures for cell execution.'
 # Copyright (c) IPython Development Team. BSD-3-Clause.
 from functools import partial
 from io import BytesIO
@@ -14,9 +14,11 @@ from matplotlib.figure import Figure
 
 from .display import display
 
+__all__ = ['FigureCanvas', 'new_figure_manager', 'new_figure_manager_given_figure', 'show', 'flush_figures',
+    'print_figure', 'retina_figure', 'select_figure_format', 'configure_inline_support']
 
-def new_figure_manager(num, *args, FigureClass=Figure, **kwargs):
-    return new_figure_manager_given_figure(num, FigureClass(*args, **kwargs))
+
+def new_figure_manager(num, *args, FigureClass=Figure, **kwargs): return new_figure_manager_given_figure(num, FigureClass(*args, **kwargs))
 
 
 def new_figure_manager_given_figure(num, figure):
@@ -33,7 +35,7 @@ def _fetch_figure_metadata(fig):
 
 
 def show(block=None):
-    """Publish and close all open pyplot figures."""
+    'Publish and close all open pyplot figures.'
     try:
         for manager in Gcf.get_all_fig_managers():
             fig = manager.canvas.figure
@@ -77,7 +79,7 @@ def select_figure_format(shell, fmt):
 
 
 def configure_inline_support(shell, fmt=None):
-    """Publish inline figures at the end of each cell."""
+    'Publish inline figures at the end of each cell.'
     if fmt is not None: shell._set_figure_format(fmt)
     matplotlib.interactive(True)
     plt.switch_backend("module://execnb.minipy.inline")

@@ -1,2 +1,1 @@
-def foo():
-    assert 13 == 98
+def foo(): assert 13 == 98

@@ -1,4 +1,4 @@
-"""Captured execution on the built-in minipy shell."""
+'Captured execution on the built-in minipy shell.'
 from .minipy.display import DisplayHook, capture_output
 from .minipy.interactiveshell import InteractiveShell
 from .minipy.magics import UsageError

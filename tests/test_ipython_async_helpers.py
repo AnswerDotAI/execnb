@@ -1,6 +1,5 @@
 # Adapted from IPython/tests/test_async_helpers.py (BSD-3-Clause).
-import contextlib
-import sys
+import contextlib, sys
 from itertools import chain, repeat
 from textwrap import dedent, indent
 
@@ -19,13 +18,9 @@ def iprc(ip):
 def _finally_return_warning():
     """Context manager for the ``{val}="return"`` + ``"finally"`` test case.
 
-    Compiling a ``return`` that exits a ``finally`` block emits
-    ``SyntaxWarning: 'return' in a 'finally' block`` starting with Python
-    3.14 (PEP 765). That warning does not exist on older Pythons, so only
-    assert it there; on earlier versions this is a no-op.
+    Compiling a ``return`` that exits a ``finally`` block emits ``SyntaxWarning: 'return' in a 'finally' block`` starting with Python 3.14 (PEP 765). That warning does not exist on older Pythons, so only assert it there; on earlier versions this is a no-op.
     """
-    if sys.version_info >= (3, 14):
-        return pytest.warns(SyntaxWarning, match="'return' in a 'finally' block")
+    if sys.version_info >= (3, 14): return pytest.warns(SyntaxWarning, match="'return' in a 'finally' block")
     return contextlib.nullcontext()
 
 def _get_top_level_cases():
@@ -56,10 +51,7 @@ def _get_top_level_cases():
                     """
         if True:
             {val}
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -69,10 +61,7 @@ def _get_top_level_cases():
         while True:
             {val}
             break
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -83,10 +72,7 @@ def _get_top_level_cases():
             {val}
         except:
             pass
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -97,10 +83,7 @@ def _get_top_level_cases():
             pass
         except:
             {val}
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -113,10 +96,7 @@ def _get_top_level_cases():
             pass
         finally:
             {val}
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -125,10 +105,7 @@ def _get_top_level_cases():
                     """
         for _ in range(4):
             {val}
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -139,10 +116,7 @@ def _get_top_level_cases():
             while True:
                 {val}
                 break
-        """
-                ),
-            )
-        )
+        """)))
 
         test_cases.append(
             (
@@ -157,10 +131,7 @@ def _get_top_level_cases():
                         while True:
                             for x in range(3):
                                 {val}
-        """
-                ),
-            )
-        )
+        """)))
 
         return test_cases
 
@@ -177,10 +148,7 @@ def _get_ry_syntax_errors():
                 """
     class V:
         {val}
-    """
-            ),
-        )
-    )
+    """)))
 
     test_cases.append(
         (
@@ -190,10 +158,7 @@ def _get_ry_syntax_errors():
     class V:
         class C:
             {val}
-    """
-            ),
-        )
-    )
+    """)))
 
     return test_cases
 
@@ -211,9 +176,7 @@ def test_top_level_return_error(iprc):
                 def f():
                     pass
                 return
-                """
-        ),
-    )
+                """))
 
     with _finally_return_warning():
         for test_name, test_case in tl_err_test_cases:
@@ -222,8 +185,7 @@ def test_top_level_return_error(iprc):
 
             # It should fail with all the values
             for val in vals:
-                with pytest.raises(SyntaxError):
-                    iprc(test_case.format(val=val))
+                with pytest.raises(SyntaxError): iprc(test_case.format(val=val))
 
 
 def test_in_func_no_error(iprc):
@@ -237,10 +199,7 @@ def test_in_func_no_error(iprc):
             False,
             dedent(
                 """
-    def f():"""
-            ),
-        )
-    )
+    def f():""")))
 
     func_contexts.append(
         (
@@ -250,10 +209,7 @@ def test_in_func_no_error(iprc):
                 """
     class MyClass:
         def __init__(self):
-    """
-            ),
-        )
-    )
+    """)))
 
     func_contexts.append(
         (
@@ -261,10 +217,7 @@ def test_in_func_no_error(iprc):
             True,
             dedent(
                 """
-    async def f():"""
-            ),
-        )
-    )
+    async def f():""")))
 
     func_contexts.append(
         (
@@ -273,10 +226,7 @@ def test_in_func_no_error(iprc):
             dedent(
                 """
     class MyClass:
-        async def f(self):"""
-            ),
-        )
-    )
+        async def f(self):""")))
 
     func_contexts.append(
         (
@@ -286,18 +236,14 @@ def test_in_func_no_error(iprc):
                 """
     def f():
         def g():
-    """
-            ),
-        )
-    )
+    """)))
 
     def nest_case(context, case):
         # Detect indentation
         lines = context.strip().splitlines()
         prefix_len = 0
         for c in lines[-1]:
-            if c != " ":
-                break
+            if c != " ": break
             prefix_len += 1
 
         indented_case = indent(case, " " * (prefix_len + 4))
@@ -321,16 +267,13 @@ def test_in_func_no_error(iprc):
                     cell = nested_case.format(val=val)
 
                     if should_fail:
-                        with pytest.raises(SyntaxError):
-                            iprc(cell)
-                    else:
-                        iprc(cell)
+                        with pytest.raises(SyntaxError): iprc(cell)
+                    else: iprc(cell)
 
 
 def test_nonlocal(iprc):
     # fails if outer scope is not a function scope or if var not defined
-    with pytest.raises(SyntaxError):
-        iprc("nonlocal x")
+    with pytest.raises(SyntaxError): iprc("nonlocal x")
     with pytest.raises(SyntaxError):
         iprc(
             """
@@ -339,8 +282,7 @@ def test_nonlocal(iprc):
             nonlocal x
             x = 10000
             yield x
-        """
-        )
+        """)
     with pytest.raises(SyntaxError):
         iprc(
             """
@@ -349,8 +291,7 @@ def test_nonlocal(iprc):
                 nonlocal x
                 x = 10000
                 yield x
-        """
-        )
+        """)
 
     # works if outer scope is a function scope and var exists
     iprc(
@@ -361,17 +302,15 @@ def test_nonlocal(iprc):
             nonlocal x
             x = 10000
             yield x
-    """
-    )
+    """)
 
 def test_execute(iprc):
     iprc(
         """
     import asyncio
     await asyncio.sleep(0.001)
-    """
-    )
+    """)
 
 def test_memory_error(iprc):
-    """The pgen parser in 3.8 or before use to raise MemoryError on too many nested parens."""
+    'The pgen parser in 3.8 or before use to raise MemoryError on too many nested parens.'
     iprc("(" * 200 + ")" * 200)

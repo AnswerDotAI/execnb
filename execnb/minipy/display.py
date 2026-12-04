@@ -1,4 +1,4 @@
-"""Display data and capture cell output without a frontend."""
+'Display data and capture cell output without a frontend.'
 # Adapted from IPython/core/{display,display_functions,displayhook,displaypub}.py
 # and IPython/utils/capture.py, Copyright the IPython Development Team (BSD-3-Clause).
 import builtins, json, sys, tokenize, warnings
@@ -16,14 +16,12 @@ __all__ = ['display', 'DisplayHandle', 'update_display', 'clear_output', 'Pretty
 
 
 class DisplayObject:
-    """Wrap literal display data. Loading files and URLs is up to the caller."""
-    def __init__(self, data, *, metadata=None):
-        self.data,self.metadata = data,metadata or {}
+    'Wrap literal display data. Loading files and URLs is up to the caller.'
+    def __init__(self, data, *, metadata=None): self.data,self.metadata = data,metadata or {}
 
     def __repr__(self): return f'<{type(self).__module__}.{type(self).__name__} object>'
 
-    def _data_and_metadata(self):
-        return (self.data, deepcopy(self.metadata)) if self.metadata else self.data
+    def _data_and_metadata(self): return (self.data, deepcopy(self.metadata)) if self.metadata else self.data
 
 
 class TextDisplayObject(DisplayObject):
@@ -87,7 +85,7 @@ class SVG(DisplayObject):
 
 
 class Image(DisplayObject):
-    """Display encoded image bytes (for example the result of a screenshot)."""
+    'Display encoded image bytes (for example the result of a screenshot).'
     def __init__(self, data, *, width=None, height=None, metadata=None, alt=None):
         super().__init__(data, metadata=metadata)
         for name,value in dict(width=width, height=height, alt=alt).items():
@@ -104,7 +102,7 @@ class Image(DisplayObject):
 
 
 def _merge(d1, d2):
-    """Like update, but merge nested metadata dictionaries."""
+    'Like update, but merge nested metadata dictionaries.'
     if not isinstance(d2, dict) or not isinstance(d1, dict): return d2
     for key,value in d2.items(): d1[key] = _merge(d1.get(key), value)
     return d1
@@ -114,7 +112,7 @@ def _get_shell(): return getattr(builtins, 'get_ipython', lambda: None)()
 
 
 class DisplayHandle:
-    """Publish or update displays sharing an ID."""
+    'Publish or update displays sharing an ID.'
     def __init__(self, display_id=None): self.display_id = token_hex(16) if display_id is None else display_id
     def __repr__(self): return f'<{type(self).__name__} display_id={self.display_id}>'
     def display(self, obj, **kwargs): display(obj, display_id=self.display_id, **kwargs)
@@ -122,7 +120,7 @@ class DisplayHandle:
 
 
 def display(*objs, include=None, exclude=None, metadata=None, transient=None, display_id=None, raw=False, clear=False, update=False):
-    """Publish objects or raw MIME bundles. Return a handle if a display ID is requested."""
+    'Publish objects or raw MIME bundles. Return a handle if a display ID is requested.'
     shell = _get_shell()
     if shell is None: return print(*objs)
     if transient is None: transient = {}
@@ -162,13 +160,13 @@ def display_pdf(*objs, **kwargs): _display_mimetype('application/pdf', objs, **k
 
 
 def update_display(obj, *, display_id, **kwargs):
-    """Publish an update to an existing display ID."""
+    'Publish an update to an existing display ID.'
     kwargs['update'] = True
     display(obj, display_id=display_id, **kwargs)
 
 
 def clear_output(wait=False):
-    """Clear captured rich displays, as in IPython's batch publisher."""
+    "Clear captured rich displays, as in IPython's batch publisher."
     shell = _get_shell()
     (shell.display_pub if shell is not None else DisplayPublisher()).clear_output(wait)
 
@@ -185,20 +183,17 @@ class DisplayPublisher:
 
 
 class DisplayHook:
-    """Run the ordinary displayhook without IPython's history cache."""
-    def __init__(self, shell):
-        self.shell,self.exec_result = shell,None
+    "Run the ordinary displayhook without IPython's history cache."
+    def __init__(self, shell): self.shell,self.exec_result = shell,None
 
     @staticmethod
     def semicolon_at_end_of_expression(expression):
         tokens = list(tokenize.generate_tokens(StringIO(expression).readline))
         for typ,text,*_ in reversed(tokens):
-            if typ not in (tokenize.ENDMARKER, tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT):
-                return typ == tokenize.OP and text == ';'
+            if typ not in (tokenize.ENDMARKER, tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT): return typ == tokenize.OP and text == ';'
         return False
 
-    def quiet(self):
-        return self.exec_result is not None and self.semicolon_at_end_of_expression(self.exec_result.info.transformed_cell)
+    def quiet(self): return self.exec_result is not None and self.semicolon_at_end_of_expression(self.exec_result.info.transformed_cell)
 
     def compute_format_data(self, result): return self.shell.display_formatter.format(result)
     def write_output_prompt(self): print(f'Out[{self.shell.execution_count - 1}]: ', end='')
@@ -233,7 +228,7 @@ class CapturingDisplayPublisher(DisplayPublisher):
 
 
 class CapturedIO:
-    """The grouped streams and rich outputs of a captured cell."""
+    'The grouped streams and rich outputs of a captured cell.'
     def __init__(self, stdout, stderr, outputs): self._stdout,self._stderr,self.outputs = stdout,stderr,outputs
     @property
     def stdout(self): return self._stdout.getvalue() if self._stdout else ''
@@ -251,7 +246,7 @@ class CapturedIO:
 
 @contextmanager
 def capture_output(stdout=True, stderr=True, display=True, *, shell=None):
-    """Capture the process streams and the active shell's published displays."""
+    "Capture the process streams and the active shell's published displays."
     if shell is None: shell = _get_shell()
     with ExitStack() as stack:
         if shell is not None: stack.enter_context(shell.builtin_trap())
