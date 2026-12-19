@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.4.2
+
+### Breaking Changes
+
+- Build CaptureShell directly on ipycore and remove execnb.minipy and the IPython backend ([#103](https://github.com/AnswerDotAI/execnb/pull/103)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.4.1
 
 ### New Features
