@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "execnb"
-dynamic = ["version"]
 description = "Execute notebook cells and capture their outputs without a Jupyter server"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +12,7 @@ authors = [{name = "Jeremy Howard", email = "j@fast.ai"}]
 keywords = ['some', 'keywords']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore>=2.2.34']
+version = "0.4.2"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/execnb/"
@@ -28,9 +28,6 @@ dev = ['matplotlib', 'Pillow', 'mistletoe', 'pytest']
 
 [project.scripts]
 exec_nb = "execnb.shell:exec_nb"
-
-[tool.setuptools.dynamic]
-version = {attr = "execnb.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["execnb", "execnb.*"]
