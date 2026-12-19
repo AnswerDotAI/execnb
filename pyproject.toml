@@ -7,11 +7,11 @@ name = "execnb"
 description = "Execute notebook cells and capture their outputs without a Jupyter server"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "Apache-2.0 AND BSD-3-Clause"
+license = "Apache-2.0"
 authors = [{name = "Jeremy Howard", email = "j@fast.ai"}]
 keywords = ['some', 'keywords']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
-dependencies = ['fastcore>=2.2.34']
+dependencies = ['fastcore>=2.3.26', 'ipycore>=0.1.0']
 version = "0.4.2"
 
 [project.urls]
@@ -22,7 +22,6 @@ Documentation = "https://AnswerDotAI.github.io/execnb/"
 [project.entry-points.fastship]
 execnb = "execnb._modidx:d"
 [project.optional-dependencies]
-ipython = ['ipython']
 dev = ['matplotlib', 'Pillow', 'mistletoe', 'pytest']
 
 
@@ -30,7 +29,7 @@ dev = ['matplotlib', 'Pillow', 'mistletoe', 'pytest']
 exec_nb = "execnb.shell:exec_nb"
 
 [tool.setuptools.packages.find]
-include = ["execnb", "execnb.*"]
+include = ["execnb"]
 
 [tool.chkstyle]
 skip_paths = ["_modidx.py"]
