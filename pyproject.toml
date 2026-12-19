@@ -12,7 +12,7 @@ authors = [{name = "Jeremy Howard", email = "j@fast.ai"}]
 keywords = ['some', 'keywords']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 2 - Pre-Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['fastcore>=2.3.26', 'ipycore>=0.1.0']
-version = "0.4.2"
+version = "0.4.3"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/execnb/"
