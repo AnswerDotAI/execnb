@@ -34,9 +34,9 @@ s.run('1+1')
 ```
 
 ```output
-[{'data': {'text/plain': ['2']},
+[{'output_type': 'execute_result',
   'metadata': {},
-  'output_type': 'execute_result',
+  'data': {'text/plain': ['2']},
   'execution_count': 1}]
 ```
 
@@ -79,28 +79,24 @@ options:
   --verbose             Show stdout/stderr during execution (default: False)
   --cell-timeout (int)  Seconds before each cell times out (None: no limit)
 
-execnb 0.3.5
+execnb 0.4.3
 ```
 
 ## Parsing notebook commands
 
-Use `ipycore.inputtransformer2` to recognize notebook commands without installing IPython or running a shell. A linter can find the position of a command in the original source:
+Use `ipycore.transform` to transform or mask notebook commands without installing IPython or running a shell. A linter can mask notebook commands in place while preserving line and column positions:
 
 ```python
-from ipycore.inputtransformer2 import TransformerManager, TokenTransformBase, make_tokens_by_line
+from ipycore.transform import mask_lines, transform_cell
 ```
 
 ```python
-manager = TransformerManager()
 source = 'files = !ls'
-tokens = make_tokens_by_line(source.splitlines(keepends=True))
-matches = [m for cls in manager.token_transformers if (m := cls.find(tokens))]
-first = min(matches, key=TokenTransformBase.sortby)
-first.start_line, first.start_col
+mask_lines(source.splitlines()), transform_cell(source)
 ```
 
 ```output
-(0, 8)
+(['files = 0  '], "files = await get_ipython().getoutput('ls')\n")
 ```
 
-Line and column numbers start at zero. Each transformer finds its first match or returns `None`. `sortby` orders matches by position, then by priority. Retokenize after each edit to find the next command. To translate a whole cell to Python, including cell magics such as `%%bash`, use `manager.transform_cell(source)`.
+`mask_lines` replaces line-level notebook commands (`%magic`, `!cmd`, `foo?`) with equal-length Python placeholders so linters can parse the cell without shifting line or column offsets, and returns `None` for whole-cell magics such as `%%bash`. `transform_cell` translates the whole cell to executable Python, and `check_complete` reports whether a snippet is complete.
