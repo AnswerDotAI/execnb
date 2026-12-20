@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.4.3
+
+### New Features
+
+- Compose CaptureShell over ipycore.Shell, remove NbResult, and harden worker teardown ([#104](https://github.com/AnswerDotAI/execnb/pull/104)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.4.2
 
 ### Breaking Changes
