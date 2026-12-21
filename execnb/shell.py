@@ -30,7 +30,6 @@ import ipycore
 from ipycore import CaptureSink, RunResult, Shell, capture_output
 
 from fastcore.nbio import *
-from fastcore.nbio import _dict2obj
 
 _all_ = ['capture_output']
 
@@ -97,17 +96,15 @@ async def _cancel_tasks(grace):
 def _run_loop(self:CaptureShell):
     try: grace = self._loop.run_until_complete(self._stop)
     except BaseException: grace = self.grace
-    finally:
-        if not self._stop.done(): self._stop.set_result(grace)
+    if not self._stop.done(): self._stop.set_result(grace)
+    try: leaks = self._loop.run_until_complete(_cancel_tasks(grace))
+    except BaseException:
         leaks = []
-        try: leaks = self._loop.run_until_complete(_cancel_tasks(grace))
-        except BaseException:
-            with suppress(RuntimeError): leaks = [t for t in asyncio.all_tasks(self._loop) if not t.done()]
-        finally:
-            if not self.leaks: self.leaks = leaks
-            with suppress(RuntimeError): self._loop.close()
-            self.shell.close()
-            self.closed = True
+        with suppress(RuntimeError): leaks = list(asyncio.all_tasks(self._loop))
+    if not self.leaks: self.leaks = leaks
+    with suppress(RuntimeError): self._loop.close()
+    self.shell.close()
+    self.closed = True
 
 # %% #ac6e0154
 @patch
@@ -125,17 +122,17 @@ def close(self:CaptureShell,
     with suppress(RuntimeError): self._loop.call_soon_threadsafe(stop)
     self._thread.join(grace + 0.5)
     if self._thread.is_alive():
-        with suppress(RuntimeError): self.leaks = [t for t in asyncio.all_tasks(self._loop) if not t.done()]
+        with suppress(RuntimeError): self.leaks = list(asyncio.all_tasks(self._loop))
         self.shell.uninstall()
     return self.leaks
 
 # %% #1483d0f2
 @patch
-async def _run_async(self:CaptureShell, code, stdout, stderr, verbose):
-    sink = CaptureSink(stdout=stdout and not verbose, stderr=stderr and not verbose, display=True, stdin=None)
-    try: return await self.shell.arun(code, sink=sink, store_history=True), sink, None
+async def _run_async(self:CaptureShell, code, sink):
+    # Don't let a hook's KeyboardInterrupt or SystemExit stop the event loop.
+    try: return await self.shell.arun(code, sink=sink, store_history=True), None
     except asyncio.CancelledError: raise
-    except BaseException as e: return None, None, e
+    except BaseException as e: return None, e
 
 # %% #a1eb7703
 def format_exc(e):
@@ -182,13 +179,6 @@ def _await_chain(t):
         if f is not None: yield f, f.f_lineno
         co = getattr(co, 'cr_await', None) or getattr(co, 'ag_await', None) or getattr(co, 'gi_yieldfrom', None)
 
-def _task_stacks(ts):
-    buf = io.StringIO()
-    for t in ts:
-        print(f'\n{t}', file=buf)
-        buf.writelines(traceback.StackSummary.extract(_await_chain(t)).format())
-    return buf.getvalue()
-
 @patch
 def format_stacks(self:CaptureShell):
     "Format the shell loop thread stack and any pending asyncio task await chains"
@@ -197,7 +187,10 @@ def format_stacks(self:CaptureShell):
         print('\n--- shell loop thread ---', file=buf)
         traceback.print_stack(f, file=buf)
     if not self._loop.is_closed():
-        with suppress(RuntimeError): buf.write(_task_stacks(asyncio.all_tasks(self._loop)))
+        with suppress(RuntimeError):
+            for t in asyncio.all_tasks(self._loop):
+                print(f'\n{t}', file=buf)
+                buf.writelines(traceback.StackSummary.extract(_await_chain(t)).format())
     return buf.getvalue()
 
 
@@ -215,8 +208,9 @@ def run(
     "Run `code` on the shell's loop, returning a list of all outputs in Jupyter notebook format"
     if self.closed or self._stop.done(): raise RuntimeError('CaptureShell is closed')
     if timeout is None: timeout = self.timeout
-    fut = asyncio.run_coroutine_threadsafe(self._run_async(code, stdout, stderr, verbose), self._loop)
-    try: result, sink, err = fut.result(timeout)
+    sink = CaptureSink(stdout=stdout and not verbose, stderr=stderr and not verbose, stdin=None)
+    fut = asyncio.run_coroutine_threadsafe(self._run_async(code, sink), self._loop)
+    try: result, err = fut.result(timeout)
     except TimeoutError:
         stacks = self.format_stacks()
         self.close(grace=grace)
@@ -232,39 +226,37 @@ def run(
     return _out_nb(result, sink)
 
 # %% #f698a432
-def _pre(s, xtra=''): return f"<pre {xtra}><code>{escape(s)}</code></pre>"
 def _strip(s): return strip_ansi(escape(s))
 
 def render_outputs(outputs, ansi_renderer=_strip, include_imgs=True, pygments=False, md_tfm=noop, html_tfm=noop):
     try:
         from mistletoe import markdown, HTMLRenderer
         from mistletoe.contrib.pygments_renderer import PygmentsRenderer
-    except ImportError: return print('mistletoe not found -- please install it for execnb.shell.render_output')
+    except ImportError: return print('mistletoe not found -- please install it for execnb.shell.render_outputs')
     renderer = PygmentsRenderer if pygments else HTMLRenderer
-    
-    def render_output(out):
-        otype = out['output_type']
-        if otype == 'stream':
-            txt = ansi_renderer(''.join(out["text"]))
+
+    formats = {
+        'text/html': html_tfm,
+        'application/javascript': lambda d: f'<script>{d}</script>',
+        'text/markdown': lambda d: md_tfm(markdown(d, renderer=renderer)),
+        'text/latex': lambda d: f'<div class="math">${d}$</div>'}
+    if include_imgs:
+        for mime in ('image/jpeg', 'image/png'): formats[mime] = lambda d, mime=mime: f'<img src="data:{mime};base64,{d}"/>'
+        formats['image/svg+xml'] = noop
+    formats['text/plain'] = lambda d: f'<pre ><code>{escape(d)}</code></pre>'
+
+    def render(out):
+        if out['output_type']=='stream':
+            txt = ansi_renderer(join_out(out['text']))
             xtra = '' if out['name']=='stdout' else "class='stderr'"
-            is_err = '<span class' in txt
-            return f"<pre {xtra}><code class='{'nohighlight hljs' if is_err else ''}'>{txt}</code></pre>"
-        elif otype in ('display_data','execute_result'):
-            data = out['data']
-            _g = lambda t: ''.join(data[t]) if t in data else None
-            if d := _g('text/html'): return html_tfm(d)
-            if d := _g('application/javascript'): return f'<script>{d}</script>'
-            if d := _g('text/markdown'): return md_tfm(markdown(d, renderer=renderer))
-            if d := _g('text/latex'): return f'<div class="math">${d}$</div>'
-            if include_imgs:
-                if d := _g('image/jpeg'): return f'<img src="data:image/jpeg;base64,{d}"/>'
-                if d := _g('image/png'): return f'<img src="data:image/png;base64,{d}"/>'
-                if d := _g('image/svg+xml'): return d
-            if d := _g('text/plain'): return _pre(d)
-            
+            cls = 'nohighlight hljs' if '<span class' in txt else ''
+            return f"<pre {xtra}><code class='{cls}'>{txt}</code></pre>"
+        if out['output_type'] in ('display_data','execute_result'):
+            for mime,f in formats.items():
+                if d := join_out(out['data'].get(mime)): return f(d)
         return ''
 
-    return '\n'.join(map(render_output, outputs))
+    return '\n'.join(map(render, outputs))
 
 # %% #c6176b9e
 @patch
@@ -273,11 +265,11 @@ def cell(self:CaptureShell, cell, stdout=True, stderr=True, verbose=False, timeo
     if cell.cell_type!='code': return
     self._cell_idx = cell.idx_ + 1
     st,t0 = datetime.now(timezone.utc),perf_counter()
-    outs = self.run(cell.source, stdout=stdout, stderr=stderr, verbose=verbose, timeout=timeout, grace=grace)
+    outs = self.run(cell.source, stdout, stderr, verbose=verbose, timeout=timeout, grace=grace)
     cell.metadata['execution'] = {'iopub.execute_input': st.isoformat(),
         'shell.execute_reply': datetime.now(timezone.utc).isoformat(), 'total': perf_counter()-t0}
-    cell.outputs = _dict2obj(outs) if outs else []
-    cell.execution_count = None if self.last_result is None else self.last_result.count
+    cell.outputs = dict2obj(outs, list_func=list) if outs else []
+    cell.execution_count = self.last_result.count
 
 # %% #008c0cef
 def find_output(
@@ -291,13 +283,13 @@ def find_output(
 def out_exec(outp):
     "Get data from execution result in `outp`."
     out = find_output(outp)
-    if out: return '\n'.join(first(out['data'].values()))
+    if out: return join_out(first(out['data'].values()))
 
 # %% #c7352a2b
 def out_stream(outp):
     "Get text from stream in `outp`."
     out = find_output(outp, 'stream')
-    if out: return ('\n'.join(out['text'])).strip()
+    if out: return join_out(out['text']).strip()
 
 # %% #7d52326c
 def out_error(outp):
@@ -324,11 +316,11 @@ def run_all(
     "Run all cells in `nb`, stopping at the first exception when `exc_stop` or after a terminal timeout"
     if inject_code is not None: nb.cells[inject_idx].source = inject_code
     for cell in nb.cells:
-        if not preproc(cell):
-            self.cell(cell, verbose=verbose, timeout=cell_timeout, grace=grace)
-            postproc(cell)
-        if self.closed or (self.exc is not None and exc_stop): break
-    if self.exc is not None and exc_stop: raise self.exc from None
+        if preproc(cell): continue
+        self.cell(cell, verbose=verbose, timeout=cell_timeout, grace=grace)
+        postproc(cell)
+        if exc_stop and cell.cell_type=='code' and self.exc is not None: raise self.exc from None
+        if self.closed: break
 
 
 # %% #70808010
@@ -346,7 +338,7 @@ def execute(
     verbose:bool=False, # Show stdout/stderr during execution
     cell_timeout:int=None  # Seconds before each cell times out (None: no limit)
 ):
-    "Execute notebook from `src` and save with outputs to `dest"
+    "Execute notebook from `src` and save with outputs to `dest`"
     nb = read_nb(src)
     self._fname = src
     self.set_path(Path(src).parent.resolve())
