@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.4.4
+
+### Bug Fixes
+
+- Clear stale notebook exceptions ([#105](https://github.com/AnswerDotAI/execnb/pull/105)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.4.3
 
 ### New Features
