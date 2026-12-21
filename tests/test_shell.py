@@ -2,7 +2,7 @@
 from base64 import b64decode
 from fastcore.nbio import new_nb, read_nb, write_nb
 from ipycore import Shell
-from execnb.shell import CaptureShell
+from execnb.shell import CaptureShell, out_exec, out_stream
 
 
 def test_nested_run_separate_shell():
@@ -42,15 +42,16 @@ def test_final_expression_mimebundle(tmp_path):
             return {'text/markdown':'hello'}, {'render':self.calls}
     k = CaptureShell(mpl_format=None, interactivity='all')
     k.user_ns['stamp'] = stamp = Stamp()
-    nb = new_nb(['1\nstamp'])
+    nb = new_nb(['123\nstamp'])
     try: k.run_all(nb)
     finally: k.close()
     assert k.result is stamp and stamp.calls == 1
     path = tmp_path/'stamp.ipynb'
     write_nb(nb, path)
     first, stream, result = read_nb(path).cells[0].outputs
-    assert first.output_type == result.output_type == 'execute_result' and first.data['text/plain'] == '1'
+    assert first.output_type == result.output_type == 'execute_result' and first.data['text/plain'] == '123'
     assert b64decode(result.data['application/pdf']) == pdf
+    assert out_stream([stream]) == 'formatted' and out_exec([first]) == '123'
     assert stream.text == 'formatted\n'
     assert result.data['text/markdown'] == 'hello' and result.metadata == {'render':1}
 
@@ -64,9 +65,9 @@ def test_errors_counts_and_async_timeout():
         n_before = k.user_ns['LoudErr'].n
         tb = k.prettytb('nb.ipynb')
         assert 'LoudErr' in tb and 'nb.ipynb' in tb and 'run_code' not in tb and k.user_ns['LoudErr'].n == n_before
-        nb = new_nb(['2 + 2', '   ', '3 + 3'])
-        k.run_all(nb)
-        assert k.result == 6 and [c.execution_count for c in nb.cells] == [3, None, 4]
+        nb = new_nb(['skipped', '2 + 2', '   ', '3 + 3'])
+        k.run_all(nb, exc_stop=True, preproc=lambda c: c.idx_ == 0)
+        assert k.result == 6 and [c.execution_count for c in nb.cells] == [None, 3, None, 4]
         to_outs = k.run("""import asyncio
 cleaned = False
 try: await asyncio.sleep(60)
