@@ -53,10 +53,10 @@ class CaptureShell:
         self.shell = Shell(**kw)
         self.user_ns = self.shell.ns
         self.timeout,self.grace = timeout,grace
-        self.last_result,self.leaks,self._cell_idx,self._fname = None,[],None,None
+        self.last_result = self._cell_idx = self._fname = None
         if path: self.set_path(path)
         if mpl_format and find_spec('matplotlib') is not None: self.shell.enable_inline()
-        self.closed = False
+        self.closed,self.leaks = False,[]
         self._loop = asyncio.new_event_loop()
         self._stop = self._loop.create_future()
         self._thread = threading.Thread(target=self._run_loop, daemon=True, name='CaptureShell-loop')
