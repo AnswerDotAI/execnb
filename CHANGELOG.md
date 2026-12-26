@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.4.5
+
+### Bug Fixes
+
+- Preserve timeout details in CaptureShell.last_result ([#106](https://github.com/AnswerDotAI/execnb/pull/106)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.4.4
 
 ### Bug Fixes
