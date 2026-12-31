@@ -140,18 +140,14 @@ def format_exc(e):
     return traceback.format_exception(type(e), e, e.__traceback__)
 
 # %% #26bf9161
-def _format_mimedata(k, v):
-    "Format mime-type keyed data consistently with Jupyter"
-    if k.startswith('text/'): return v.splitlines(True)
-    if isinstance(v,bytes) and (k.startswith('image/') or k=='application/pdf'): return b64encode(v).decode()+'\n'
-    return v
+def _fmt_bundle(data):
+    return {k:b64encode(v).decode()+'\n' if isinstance(v, bytes) and (k.startswith('image/') or k=='application/pdf') else v
+            for k,v in data.items()}
 
 # %% #b7e3665a
-def _fmt_bundle(data): return {k:_format_mimedata(k,v) for k,v in data.items()}
-
 def _ev_msg(ev):
     t = ev['type']
-    if t == 'stream': return dict(msg_type='stream', content=dict(name=ev['name'], text=ev['text'].splitlines(True)))
+    if t == 'stream': return dict(msg_type='stream', content=dict(name=ev['name'], text=ev['text']))
     if t == 'display':
         return dict(msg_type='update_display_data' if ev.get('update') else 'display_data',
             content=dict(data=_fmt_bundle(ev['data']), metadata=ev['metadata'], transient=ev.get('transient') or {}))
@@ -201,7 +197,7 @@ def run(
     verbose:bool=False, # Show stdout/stderr during execution
     grace:float|None=None # Seconds to wait for cancellation after a timeout (None: `self.grace`)
 ):
-    "Run `code` on the shell's loop, returning a list of all outputs in Jupyter notebook format"
+    "Run `code` on the shell's loop, returning notebook outputs with stream and MIME text as strings"
     if self.closed or self._stop.done(): raise RuntimeError('CaptureShell is closed')
     if timeout is None: timeout = self.timeout
     sink = CaptureSink(stdout=stdout and not verbose, stderr=stderr and not verbose, stdin=None)
