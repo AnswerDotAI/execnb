@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 0.4.6
+
+### Breaking Changes
+
+- Return captured stream and display text as strings ([#107](https://github.com/AnswerDotAI/execnb/pull/107)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 0.4.5
 
 ### Bug Fixes
