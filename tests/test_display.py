@@ -6,7 +6,7 @@ from execnb.shell import CaptureShell
 def test_display_import_in_library_code():
     with closing(CaptureShell(mpl_format=None)) as shell:
         note, = shell.run("from fastcore.xtras import hl_md\nfrom IPython.display import display\ndisplay(hl_md('<b>example</b>'))")
-        assert ''.join(note['data']['text/markdown']) == '```html\n<b>example</b>\n```'
+        assert note['data']['text/markdown'] == '```html\n<b>example</b>\n```'
 
 
 def test_display_handle_capture():
@@ -25,7 +25,7 @@ update_display('named', display_id='other')""")
 print('mid')
 h.update('new')""")
         assert [o['output_type'] for o in outs] == ['display_data', 'stream']
-        assert outs[0]['data']['text/plain'] == ["'new'"] and outs[0]['metadata']['did'] == shell.user_ns['h'].display_id
+        assert outs[0]['data']['text/plain'] == "'new'" and outs[0]['metadata']['did'] == shell.user_ns['h'].display_id
 
 
 def test_clear_captured_output():
@@ -38,12 +38,12 @@ clear_output(wait=False)""") == []
 display(Markdown('kept'))
 clear_output(wait=True)""")
         assert [o['output_type'] for o in held] == ['stream', 'display_data']
-        assert ''.join(held[0]['text']) == 'before\n'
+        assert held[0]['text'] == 'before\n'
         replaced, = shell.run("""print('before')
 display(Markdown('discard'))
 clear_output(wait=True)
 print('after')""")
-        assert replaced == dict(output_type='stream', name='stdout', text=['after\n'])
+        assert replaced == dict(output_type='stream', name='stdout', text='after\n')
         errored, = shell.run("""print('old')
 clear_output(wait=True)
 1/0""")
@@ -54,5 +54,5 @@ def test_html_isolated():
     with closing(CaptureShell(mpl_format=None)) as shell:
         plain, = shell.run('%%html\n<b>hello</b>\n')
         isolated, = shell.run('%%html --isolated\n<b>hello</b>\n')
-    assert plain['data']['text/html'] == isolated['data']['text/html'] == ['<b>hello</b>\n']
+    assert plain['data']['text/html'] == isolated['data']['text/html'] == '<b>hello</b>\n'
     assert (plain['metadata'], isolated['metadata']) == ({}, {'text/html':{'isolated':True}})

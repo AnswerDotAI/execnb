@@ -16,7 +16,7 @@ For conda, run `conda install -c fastai execnb` (`mamba` also works).
 
 ## How to use
 
-[`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) runs cell strings on `ipycore` and captures notebook outputs in chronological order without a notebook file or a Jupyter server.
+[`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell) runs cell strings on `ipycore` and captures notebook outputs in chronological order without a notebook file or a Jupyter server. Stream and display text stay as strings. Fastcore splits text into lines when writing the notebook.
 
 After creating a [`CaptureShell`](https://AnswerDotAI.github.io/execnb/shell.html#captureshell), `IPython.display` and `ipycore`'s curated `IPython.core` subset work in cells and imported Python modules without installing full IPython.
 
@@ -36,7 +36,7 @@ s.run('1+1')
 ```output
 [{'output_type': 'execute_result',
   'metadata': {},
-  'data': {'text/plain': ['2']},
+  'data': {'text/plain': '2'},
   'execution_count': 1}]
 ```
 
@@ -79,7 +79,7 @@ options:
   --verbose             Show stdout/stderr during execution (default: False)
   --cell-timeout (int)  Seconds before each cell times out (None: no limit)
 
-execnb 0.4.3
+execnb 0.4.6
 ```
 
 ## Parsing notebook commands
